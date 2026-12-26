@@ -1,0 +1,656 @@
+{% extends "base.html" %}
+
+{% block title %}Live Detection | Sign Language AI{% endblock %}
+
+{% block content %}
+
+<style>
+    .detection-page {
+        max-width: 1150px;
+        margin: 0 auto;
+        padding: 22px 15px 35px;
+    }
+
+    .detection-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 15px;
+        margin-bottom: 20px;
+    }
+
+    .detection-header h2 {
+        color: #172b3a;
+        font-size: 30px;
+        line-height: 1.35;
+        margin: 0 0 8px;
+    }
+
+    .detection-header h2 i {
+        color: #0f766e;
+        margin-right: 8px;
+    }
+
+    .detection-header p {
+        color: #64748b;
+        font-size: 17px;
+        line-height: 1.7;
+        margin: 0;
+    }
+
+    .detection-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 9px 14px;
+        border-radius: 25px;
+        background: #f0fdfa;
+        color: #0f766e;
+        font-size: 14px;
+        font-weight: 700;
+        white-space: nowrap;
+    }
+
+    .detection-badge i {
+        font-size: 10px;
+    }
+
+    .detection-layout {
+        display: grid;
+        grid-template-columns: 1.5fr 1fr;
+        gap: 18px;
+        align-items: stretch;
+    }
+
+    .camera-card,
+    .result-card {
+        background: white;
+        border: 1px solid #e2e8f0;
+        border-radius: 14px;
+        overflow: hidden;
+        box-shadow: 0 4px 14px rgba(15,23,42,.04);
+    }
+
+    .camera-card-header,
+    .result-card-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 17px 18px;
+        border-bottom: 1px solid #edf1f5;
+    }
+
+    .camera-card-header h3,
+    .result-card-header h3 {
+        color: #172b3a;
+        font-size: 19px;
+        line-height: 1.4;
+        margin: 0;
+    }
+
+    .camera-card-header h3 i,
+    .result-card-header h3 i {
+        color: #0f766e;
+        margin-right: 7px;
+    }
+
+    .camera-indicator {
+        color: #64748b;
+        font-size: 14px;
+        font-weight: 600;
+    }
+
+    .camera-indicator i {
+        color: #94a3b8;
+        font-size: 10px;
+        margin-right: 5px;
+    }
+
+    .camera-screen {
+        position: relative;
+        width: 100%;
+        aspect-ratio: 16 / 9;
+        min-height: 210px;
+        max-height: 390px;
+        background: #0f172a;
+        overflow: hidden;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .camera-screen video {
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+        display: block;
+    }
+
+    .camera-screen canvas {
+        display: none;
+    }
+
+    .camera-placeholder {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 12px;
+        color: #cbd5e1;
+        text-align: center;
+        padding: 15px;
+        pointer-events: none;
+    }
+
+    .camera-placeholder i {
+        font-size: 40px;
+        color: #64748b;
+    }
+
+    .camera-placeholder p {
+        font-size: 16px;
+        line-height: 1.6;
+        margin: 0;
+    }
+
+    .camera-controls {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 16px 18px 10px;
+    }
+
+    .detection-start-btn,
+    .detection-stop-btn {
+        min-width: 145px;
+        min-height: 46px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        border: none;
+        border-radius: 8px;
+        padding: 10px 17px;
+        font-size: 16px;
+        font-weight: 700;
+        cursor: pointer;
+        transition: .2s;
+    }
+
+    .detection-start-btn {
+        background: #0f766e;
+        color: white;
+    }
+
+    .detection-start-btn:hover {
+        background: #115e59;
+    }
+
+    .detection-stop-btn {
+        background: #fee2e2;
+        color: #b91c1c;
+    }
+
+    .detection-stop-btn:hover {
+        background: #fecaca;
+    }
+
+    .camera-note {
+        padding: 0 18px 15px;
+        color: #64748b;
+        font-size: 14px;
+        line-height: 1.7;
+        margin: 0;
+    }
+
+    .camera-note i {
+        color: #0f766e;
+        margin-right: 5px;
+    }
+
+    .ai-badge {
+        padding: 6px 11px;
+        border-radius: 20px;
+        background: #f0fdfa;
+        color: #0f766e;
+        font-size: 14px;
+        font-weight: 700;
+    }
+
+    .result-card {
+        display: flex;
+        flex-direction: column;
+    }
+
+    .prediction-box {
+        padding: 25px 18px 20px;
+        text-align: center;
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .result-icon {
+        width: 65px;
+        height: 65px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 18px;
+        background: #ccfbf1;
+        color: #0f766e;
+        font-size: 29px;
+        margin-bottom: 15px;
+    }
+
+    .result-label {
+        color: #64748b;
+        font-size: 16px;
+        line-height: 1.5;
+        margin: 0 0 8px;
+    }
+
+    .prediction-value {
+        color: #0f766e;
+        font-size: 32px;
+        line-height: 1.4;
+        font-weight: 750;
+        overflow-wrap: anywhere;
+    }
+
+    .confidence-box {
+        margin: 0 18px 16px;
+        padding: 15px;
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 10px;
+    }
+
+    .confidence-heading {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 10px;
+        color: #475569;
+        font-size: 16px;
+        line-height: 1.5;
+    }
+
+    .confidence-heading i {
+        color: #0f766e;
+        margin-right: 5px;
+    }
+
+    .confidence-heading strong {
+        color: #0f766e;
+        font-size: 17px;
+    }
+
+    .confidence-description {
+        color: #64748b;
+        font-size: 14px;
+        line-height: 1.7;
+        margin: 9px 0 0;
+    }
+
+    .result-message {
+        display: flex;
+        align-items: flex-start;
+        gap: 10px;
+        padding: 14px 17px;
+        background: #f0fdfa;
+        color: #475569;
+        font-size: 15px;
+        line-height: 1.7;
+    }
+
+    .result-message i {
+        color: #0f766e;
+        margin-top: 4px;
+    }
+
+    .detection-tips-section {
+        margin-top: 20px;
+        background: white;
+        border: 1px solid #e2e8f0;
+        border-radius: 14px;
+        padding: 20px;
+    }
+
+    .tips-heading {
+        margin-bottom: 17px;
+    }
+
+    .tips-heading h3 {
+        color: #172b3a;
+        font-size: 22px;
+        line-height: 1.4;
+        margin: 0 0 6px;
+    }
+
+    .tips-heading h3 i {
+        color: #0f766e;
+        margin-right: 7px;
+    }
+
+    .tips-heading p {
+        color: #64748b;
+        font-size: 16px;
+        line-height: 1.6;
+        margin: 0;
+    }
+
+    .tips-grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 12px;
+    }
+
+    .tip-item {
+        display: flex;
+        align-items: flex-start;
+        gap: 10px;
+        padding: 14px;
+        border-radius: 10px;
+        background: #f8fafc;
+    }
+
+    .tip-item > i {
+        color: #0f766e;
+        font-size: 19px;
+        margin-top: 3px;
+    }
+
+    .tip-item h4 {
+        color: #334155;
+        font-size: 16px;
+        line-height: 1.5;
+        margin: 0 0 5px;
+    }
+
+    .tip-item p {
+        color: #64748b;
+        font-size: 14px;
+        line-height: 1.7;
+        margin: 0;
+    }
+
+    /* Keyboard focus */
+    .detection-page button:focus-visible {
+        outline: 3px solid #14b8a6;
+        outline-offset: 3px;
+    }
+
+    @media(max-width: 850px) {
+        .detection-layout {
+            grid-template-columns: 1fr;
+        }
+
+        .result-card {
+            min-height: 300px;
+        }
+
+        .tips-grid {
+            grid-template-columns: repeat(2, 1fr);
+        }
+    }
+
+    @media(max-width: 550px) {
+        .detection-header {
+            align-items: flex-start;
+            flex-direction: column;
+        }
+
+        .detection-header h2 {
+            font-size: 25px;
+        }
+
+        .detection-header p {
+            font-size: 16px;
+        }
+
+        .camera-screen {
+            min-height: 190px;
+        }
+
+        .camera-controls {
+            flex-wrap: wrap;
+        }
+
+        .detection-start-btn,
+        .detection-stop-btn {
+            flex: 1;
+            min-width: 120px;
+            font-size: 15px;
+        }
+
+        .tips-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .detection-tips-section {
+            padding: 15px;
+        }
+
+        .tips-heading h3 {
+            font-size: 20px;
+        }
+
+        .prediction-value {
+            font-size: 28px;
+        }
+    }
+</style>
+
+<div class="detection-page">
+
+    <div class="detection-header">
+        <div>
+            <h2>
+                <i class="fas fa-camera"></i>
+                Real-Time Sign Detection
+            </h2>
+            <p>
+                Recognize supported hand gestures using your webcam.
+            </p>
+        </div>
+
+        <span class="detection-badge">
+            <i class="fas fa-circle"></i>
+            Camera Detection
+        </span>
+    </div>
+
+    <div class="detection-layout">
+
+        <!-- Camera Section -->
+
+        <div class="camera-card">
+
+            <div class="camera-card-header">
+                <h3>
+                    <i class="fas fa-video"></i>
+                    Live Camera
+                </h3>
+
+                <span class="camera-indicator">
+                    <i class="fas fa-circle"></i>
+                    Ready
+                </span>
+            </div>
+
+            <div class="camera-screen">
+
+                <video id="video" autoplay muted playsinline></video>
+
+                <canvas id="canvas" style="display:none;"></canvas>
+
+                <div class="camera-placeholder">
+                    <i class="fas fa-camera"></i>
+                    <p>Start detection to activate your camera</p>
+                </div>
+
+            </div>
+
+            <div class="camera-controls">
+
+                <button id="start-btn" class="btn detection-start-btn">
+                    <i class="fas fa-play"></i>
+                    Start Detection
+                </button>
+
+                <button
+                    id="stop-btn"
+                    class="btn btn-secondary detection-stop-btn"
+                    style="display:none;"
+                >
+                    <i class="fas fa-stop"></i>
+                    Stop Detection
+                </button>
+
+            </div>
+
+            <p class="camera-note">
+                <i class="fas fa-info-circle"></i>
+                Allow camera access when your browser asks for permission.
+            </p>
+
+        </div>
+
+        <!-- Recognition Results -->
+
+        <div class="result-card">
+
+            <div class="result-card-header">
+                <h3>
+                    <i class="fas fa-brain"></i>
+                    Recognition Results
+                </h3>
+
+                <span class="ai-badge">AI Powered</span>
+            </div>
+
+            <div class="prediction-box">
+
+                <div class="result-icon">
+                    <i class="fas fa-hand-paper"></i>
+                </div>
+
+                <p class="result-label">
+                    Recognized Gesture
+                </p>
+
+                <div id="label" class="highlight prediction-value">
+                    ---
+                </div>
+
+            </div>
+
+            <div class="confidence-box">
+
+                <div class="confidence-heading">
+                    <span>
+                        <i class="fas fa-chart-line"></i>
+                        Confidence Score
+                    </span>
+
+                    <strong id="confidence" class="highlight">
+                        ---
+                    </strong>
+                </div>
+
+                <p class="confidence-description">
+                    Confidence indicates how strongly the model supports
+                    its prediction. It does not guarantee that a gesture
+                    has been interpreted correctly.
+                </p>
+
+            </div>
+
+            <div class="result-message">
+                <i class="fas fa-lightbulb"></i>
+
+                <span>
+                    Make a clear hand gesture and hold it briefly
+                    for recognition.
+                </span>
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- Detection Tips -->
+
+    <div class="detection-tips-section">
+
+        <div class="tips-heading">
+            <h3>
+                <i class="fas fa-lightbulb"></i>
+                Tips for Better Detection
+            </h3>
+
+            <p>
+                Follow these suggestions for clearer camera input.
+            </p>
+        </div>
+
+        <div class="tips-grid">
+
+            <div class="tip-item">
+                <i class="fas fa-sun"></i>
+
+                <div>
+                    <h4>Good Lighting</h4>
+                    <p>
+                        Keep your hands clearly visible and well-lit.
+                    </p>
+                </div>
+            </div>
+
+            <div class="tip-item">
+                <i class="fas fa-hand-paper"></i>
+
+                <div>
+                    <h4>Clear Gestures</h4>
+                    <p>
+                        Keep your hand inside the camera frame.
+                    </p>
+                </div>
+            </div>
+
+            <div class="tip-item">
+                <i class="fas fa-clock"></i>
+
+                <div>
+                    <h4>Hold Briefly</h4>
+                    <p>
+                        Make gestures deliberately and hold them briefly.
+                    </p>
+                </div>
+            </div>
+
+            <div class="tip-item">
+                <i class="fas fa-image"></i>
+
+                <div>
+                    <h4>Simple Background</h4>
+                    <p>
+                        Use a clean background to help your hands stand out.
+                    </p>
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+<script src="{{ url_for('static', filename='detect.js') }}"></script>
+
+{% endblock %}

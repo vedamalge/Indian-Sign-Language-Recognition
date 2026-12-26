@@ -1,0 +1,748 @@
+{% extends "base.html" %}
+
+{% block title %}My Activity History | Sign Language AI{% endblock %}
+
+{% block content %}
+
+<div class="container history-page">
+
+    <div class="page-header">
+        <h2><i class="fas fa-history"></i> My Activity History</h2>
+        <p class="subtitle">
+            View your gesture recognition, quiz results
+            and learning activity in one place.
+        </p>
+    </div>
+
+    <style>
+        .history-page {
+            max-width: 1150px;
+            margin: auto;
+            padding-bottom: 35px;
+        }
+
+        /* Filters */
+        .history-filters {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin: 22px 0;
+        }
+
+        .history-filter {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 10px 16px;
+            min-height: 42px;
+            border: 1px solid #cbd5e1;
+            border-radius: 22px;
+            color: #334155;
+            background: white;
+            text-decoration: none;
+            font-size: 15px;
+            line-height: 1.4;
+            font-weight: 600;
+            transition: .2s;
+        }
+
+        .history-filter.active,
+        .history-filter:hover {
+            background: #0f766e;
+            border-color: #0f766e;
+            color: white;
+        }
+
+        /* History list */
+        .history-list {
+            display: grid;
+            gap: 14px;
+        }
+
+        .history-item {
+            padding: 19px;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            background: white;
+            box-shadow: 0 3px 10px rgba(15, 23, 42, .035);
+        }
+
+        .history-item-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 9px;
+        }
+
+        .history-type {
+            display: inline-block;
+            padding: 5px 11px;
+            border-radius: 18px;
+            background: #ccfbf1;
+            color: #115e59;
+            font-size: 14px;
+            line-height: 1.4;
+            font-weight: 700;
+        }
+
+        .history-date {
+            color: #64748b;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+
+        .history-item h3 {
+            margin: 7px 0;
+            color: #172b3a;
+            font-size: 20px;
+            line-height: 1.45;
+        }
+
+        .history-content {
+            color: #475569;
+            font-size: 16px;
+            line-height: 1.75;
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+        }
+
+        /* Empty state */
+        .history-empty {
+            padding: 40px 20px;
+            text-align: center;
+            color: #64748b;
+            background: white;
+            border: 1px dashed #cbd5e1;
+            border-radius: 12px;
+        }
+
+        .history-empty i {
+            font-size: 38px;
+            color: #0f766e;
+            margin-bottom: 12px;
+        }
+
+        .history-empty h3 {
+            margin: 10px 0 7px;
+            font-size: 22px;
+            color: #334155;
+        }
+
+        .history-empty p {
+            margin: 0;
+            font-size: 16px;
+            line-height: 1.7;
+        }
+
+        /* Pagination */
+        .history-pagination {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 22px;
+            margin: 25px 0;
+            font-size: 16px;
+        }
+
+        .history-pagination a {
+            color: #0f766e;
+            font-size: 16px;
+            font-weight: 700;
+            text-decoration: none;
+        }
+
+        .history-pagination a:hover {
+            text-decoration: underline;
+        }
+
+        /* Clear history */
+        .history-clear {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            margin: 12px 0 25px;
+            padding: 11px 16px;
+            min-height: 44px;
+            border: 0;
+            border-radius: 7px;
+            color: white;
+            background: #dc2626;
+            cursor: pointer;
+            font-size: 15px;
+            font-weight: 700;
+        }
+
+        .history-clear:hover {
+            background: #b91c1c;
+        }
+
+        /* Quiz result card */
+        .quiz-result-card {
+            margin-top: 15px;
+            padding: 20px;
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 11px;
+        }
+
+        .quiz-score-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 14px;
+        }
+
+        .quiz-score-main {
+            color: #0f766e;
+            font-size: 30px;
+            line-height: 1.4;
+            font-weight: 800;
+        }
+
+        .quiz-percentage {
+            padding: 8px 14px;
+            border-radius: 22px;
+            background: #ccfbf1;
+            color: #115e59;
+            font-size: 16px;
+            font-weight: 700;
+        }
+
+        /* Quiz summary */
+        .quiz-summary-stats {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 12px;
+            margin-top: 18px;
+        }
+
+        .quiz-summary-stat {
+            padding: 15px;
+            border: 1px solid #e2e8f0;
+            border-radius: 9px;
+            background: white;
+        }
+
+        .quiz-summary-stat span {
+            display: block;
+            color: #64748b;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+
+        .quiz-summary-stat strong {
+            display: block;
+            margin-top: 6px;
+            color: #172b3a;
+            font-size: 23px;
+        }
+
+        /* Level results */
+        .quiz-level-results {
+            display: grid;
+            gap: 12px;
+            margin-top: 19px;
+        }
+
+        .quiz-level-row {
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+            color: #475569;
+            font-size: 16px;
+            line-height: 1.6;
+        }
+
+        .quiz-level-row strong {
+            color: #0f766e;
+        }
+
+        /* Answer review */
+        .quiz-answer-details {
+            margin-top: 19px;
+            border-top: 1px solid #e2e8f0;
+            padding-top: 15px;
+        }
+
+        .quiz-answer-details summary {
+            color: #0f766e;
+            font-weight: 700;
+            font-size: 16px;
+            line-height: 1.6;
+            cursor: pointer;
+        }
+
+        .quiz-answer-list {
+            display: grid;
+            gap: 11px;
+            margin-top: 15px;
+        }
+
+        .quiz-answer-item {
+            padding: 14px;
+            border-radius: 8px;
+            background: white;
+            border: 1px solid #e2e8f0;
+            font-size: 15px;
+            line-height: 1.7;
+        }
+
+        .quiz-answer-item.correct {
+            border-left: 4px solid #16a34a;
+        }
+
+        .quiz-answer-item.incorrect {
+            border-left: 4px solid #dc2626;
+        }
+
+        .quiz-answer-item.unanswered {
+            border-left: 4px solid #d97706;
+        }
+
+        .quiz-answer-item p {
+            margin: 5px 0;
+            color: #475569;
+            font-size: 15px;
+            line-height: 1.7;
+            overflow-wrap: anywhere;
+        }
+
+        .quiz-answer-status {
+            margin-top: 7px;
+            font-size: 15px;
+            font-weight: 700;
+        }
+
+        .quiz-data-error {
+            color: #b91c1c;
+            font-size: 15px;
+            line-height: 1.6;
+        }
+
+        /* Accessibility */
+        .history-page button:focus-visible,
+        .history-page a:focus-visible,
+        .history-page summary:focus-visible {
+            outline: 3px solid #14b8a6;
+            outline-offset: 3px;
+        }
+
+        /* Mobile */
+        @media (max-width: 600px) {
+            .history-item {
+                padding: 15px;
+            }
+
+            .history-item-top {
+                align-items: flex-start;
+            }
+
+            .history-item h3 {
+                font-size: 19px;
+            }
+
+            .history-date {
+                font-size: 13px;
+            }
+
+            .history-content {
+                font-size: 15px;
+            }
+
+            .history-filters {
+                gap: 8px;
+            }
+
+            .history-filter {
+                padding: 9px 12px;
+                font-size: 14px;
+            }
+
+            .quiz-summary-stats {
+                grid-template-columns: 1fr;
+            }
+
+            .quiz-score-main {
+                font-size: 26px;
+            }
+
+            .quiz-result-card {
+                padding: 15px;
+            }
+
+            .quiz-level-row {
+                font-size: 15px;
+            }
+
+            .quiz-answer-item,
+            .quiz-answer-item p {
+                font-size: 14px;
+            }
+
+            .history-pagination {
+                gap: 14px;
+                font-size: 14px;
+            }
+        }
+    </style>
+
+    <!-- ACTIVITY FILTERS -->
+    <nav class="history-filters" aria-label="Filter activity history">
+
+        {% set filters = [
+            ('all', 'All'),
+            ('gesture', 'Gesture Recognition'),
+            ('quiz', 'Quiz'),
+            ('learning', 'Learning')
+        ] %}
+
+        {% for value, label in filters %}
+            <a class="history-filter {% if selected_type == value %}active{% endif %}"
+               href="{{ url_for('history', type=value) }}">
+                {{ label }}
+            </a>
+        {% endfor %}
+
+    </nav>
+
+    <!-- HISTORY RECORDS -->
+    {% if history_items %}
+
+        <div class="history-list">
+
+            {% for item in history_items %}
+
+                <article class="history-item">
+
+                    <div class="history-item-top">
+
+                        <span class="history-type">
+                            {{ item.activity_type|title }}
+                        </span>
+
+                        <span class="history-date">
+                            {{ item.timestamp.strftime("%d %b %Y, %I:%M %p") if item.timestamp else "N/A" }}
+                        </span>
+
+                    </div>
+
+                    <h3>{{ item.title }}</h3>
+
+                    {% if item.activity_type == 'quiz' %}
+
+                        <div class="quiz-history-data"
+                             data-quiz-content="{{ item.content|e }}">
+
+                            <p class="history-content">
+                                Loading quiz result...
+                            </p>
+
+                        </div>
+
+                    {% else %}
+
+                        <div class="history-content">{{ item.content }}</div>
+
+                    {% endif %}
+
+                </article>
+
+            {% endfor %}
+
+        </div>
+
+    {% else %}
+
+        <div class="history-empty">
+            <i class="fas fa-inbox"></i>
+            <h3>No activity found</h3>
+            <p>Your activity will appear here as you use the application.</p>
+        </div>
+
+    {% endif %}
+
+    <!-- PAGINATION -->
+    {% if total_pages > 1 %}
+
+        <div class="history-pagination">
+
+            {% if page > 1 %}
+                <a href="{{ url_for('history', type=selected_type, page=page-1) }}">
+                    <i class="fas fa-chevron-left"></i> Previous
+                </a>
+            {% endif %}
+
+            <span>Page {{ page }} of {{ total_pages }}</span>
+
+            {% if page < total_pages %}
+                <a href="{{ url_for('history', type=selected_type, page=page+1) }}">
+                    Next <i class="fas fa-chevron-right"></i>
+                </a>
+            {% endif %}
+
+        </div>
+
+    {% endif %}
+
+    <!-- CLEAR HISTORY -->
+    <button type="button" class="history-clear" onclick="clearAllHistory()">
+        <i class="fas fa-trash"></i> Clear All History
+    </button>
+
+</div>
+
+<script>
+"use strict";
+
+/* Safely create text elements */
+function createTextElement(tag, className, text) {
+    const element = document.createElement(tag);
+
+    if (className) {
+        element.className = className;
+    }
+
+    element.textContent = text ?? "";
+
+    return element;
+}
+
+
+/* Display saved quiz results */
+function renderQuizHistory() {
+
+    document.querySelectorAll(".quiz-history-data").forEach(container => {
+
+        try {
+
+            const rawContent = container.dataset.quizContent || "";
+            const result = JSON.parse(rawContent);
+
+            if (!result || typeof result !== "object") {
+                throw new Error("Invalid quiz result.");
+            }
+
+            const card = document.createElement("div");
+            card.className = "quiz-result-card";
+
+            /* Score header */
+            const scoreHeader = document.createElement("div");
+            scoreHeader.className = "quiz-score-header";
+
+            const score = createTextElement(
+                "div",
+                "quiz-score-main",
+                `${result.score ?? 0} / ${result.total_questions ?? 44}`
+            );
+
+            const percentage = createTextElement(
+                "span",
+                "quiz-percentage",
+                `${Number(result.percentage ?? 0).toFixed(1)}%`
+            );
+
+            scoreHeader.append(score, percentage);
+            card.appendChild(scoreHeader);
+
+            /* Summary statistics */
+            const stats = document.createElement("div");
+            stats.className = "quiz-summary-stats";
+
+            const statValues = [
+                ["Correct Answers", result.score ?? 0],
+                ["Answered", result.answered ?? 0],
+                ["Unanswered", result.unanswered ?? 0]
+            ];
+
+            statValues.forEach(([label, value]) => {
+
+                const stat = document.createElement("div");
+                stat.className = "quiz-summary-stat";
+
+                stat.appendChild(createTextElement("span", "", label));
+                stat.appendChild(createTextElement("strong", "", value));
+
+                stats.appendChild(stat);
+
+            });
+
+            card.appendChild(stats);
+
+            /* Level-wise results */
+            const levels = result.levels || {};
+
+            const levelRows = [
+                ["Sign Language Explorer", levels.explorer],
+                ["Alphabet Challenge", levels.alphabet],
+                ["Number Master", levels.numbers]
+            ];
+
+            const levelContainer = document.createElement("div");
+            levelContainer.className = "quiz-level-results";
+
+            levelRows.forEach(([label, data]) => {
+
+                if (!data) return;
+
+                const row = document.createElement("div");
+                row.className = "quiz-level-row";
+
+                row.appendChild(createTextElement("span", "", label));
+
+                row.appendChild(createTextElement(
+                    "strong",
+                    "",
+                    `${data.score ?? 0} / ${data.total ?? 0}`
+                ));
+
+                levelContainer.appendChild(row);
+
+            });
+
+            if (levelContainer.children.length) {
+                card.appendChild(levelContainer);
+            }
+
+            /* Expandable answer review */
+            if (Array.isArray(result.answers) && result.answers.length) {
+
+                const details = document.createElement("details");
+                details.className = "quiz-answer-details";
+
+                const summary = document.createElement("summary");
+                summary.textContent = "View all answers";
+
+                details.appendChild(summary);
+
+                const answerList = document.createElement("div");
+                answerList.className = "quiz-answer-list";
+
+                result.answers.forEach(answer => {
+
+                    const item = document.createElement("div");
+
+                    let status;
+                    let statusText;
+
+                    if (answer.selected_answer === "Unanswered") {
+                        status = "unanswered";
+                        statusText = "Unanswered";
+                    } else if (answer.is_correct) {
+                        status = "correct";
+                        statusText = "Correct";
+                    } else {
+                        status = "incorrect";
+                        statusText = "Incorrect";
+                    }
+
+                    item.className = `quiz-answer-item ${status}`;
+
+                    item.appendChild(createTextElement(
+                        "strong",
+                        "",
+                        `Question ${answer.question_number ?? ""}`
+                    ));
+
+                    item.appendChild(createTextElement(
+                        "p",
+                        "",
+                        answer.question ?? ""
+                    ));
+
+                    item.appendChild(createTextElement(
+                        "p",
+                        "",
+                        `Your answer: ${answer.selected_answer ?? "Unanswered"}`
+                    ));
+
+                    item.appendChild(createTextElement(
+                        "p",
+                        "",
+                        `Correct answer: ${answer.correct_answer ?? "N/A"}`
+                    ));
+
+                    item.appendChild(createTextElement(
+                        "div",
+                        "quiz-answer-status",
+                        statusText
+                    ));
+
+                    answerList.appendChild(item);
+
+                });
+
+                details.appendChild(answerList);
+                card.appendChild(details);
+
+            }
+
+            container.innerHTML = "";
+            container.appendChild(card);
+
+        } catch (error) {
+
+            console.error("Unable to display quiz history:", error);
+
+            container.innerHTML = "";
+
+            container.appendChild(createTextElement(
+                "p",
+                "quiz-data-error",
+                "Quiz result details could not be displayed. The saved activity is still in your history."
+            ));
+
+        }
+
+    });
+
+}
+
+
+/* Clear the logged-in user's history */
+async function clearAllHistory() {
+
+    const confirmed = confirm(
+        "This will permanently clear all your history, including gesture predictions, quiz results and learning activity. Continue?"
+    );
+
+    if (!confirmed) return;
+
+    try {
+
+        const response = await fetch("{{ url_for('clear_history') }}", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            }
+        });
+
+        const result = await response.json();
+
+        if (!response.ok || !result.success) {
+            throw new Error(
+                result.message || "Unable to clear history."
+            );
+        }
+
+        window.location.reload();
+
+    } catch (error) {
+
+        alert(error.message || "Unable to clear history.");
+
+    }
+
+}
+
+
+/* Initialise history page */
+document.addEventListener("DOMContentLoaded", function() {
+    renderQuizHistory();
+});
+</script>
+
+{% endblock %}

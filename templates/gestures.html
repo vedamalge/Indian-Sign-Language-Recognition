@@ -1,0 +1,505 @@
+{% extends "base.html" %}
+
+{% block title %}Gesture Library | Sign Language AI{% endblock %}
+
+{% block content %}
+
+{% set gesture_icons = {
+    "Hello": "fa-hand-paper",
+    "Goodbye": "fa-hand-peace",
+    "ThankYou": "fa-hands",
+    "Please": "fa-hand-holding-heart",
+    "Yes": "fa-thumbs-up",
+    "No": "fa-hand-point-down",
+    "Maybe": "fa-hand-point-up",
+    "OK": "fa-handshake",
+    "Help": "fa-hands-helping",
+    "Water": "fa-hand-holding-water",
+    "Food": "fa-utensils",
+    "Bathroom": "fa-restroom",
+    "Happy": "fa-smile",
+    "Sad": "fa-frown",
+    "Love": "fa-heart",
+    "Sorry": "fa-praying-hands",
+    "Today": "fa-calendar-day",
+    "Tomorrow": "fa-calendar-plus",
+    "Later": "fa-clock",
+    "Now": "fa-stopwatch",
+    "What": "fa-question-circle",
+    "Where": "fa-map-marker-alt",
+    "When": "fa-calendar-alt",
+    "How": "fa-hand-point-right",
+    "One": "fa-hand-point-up",
+    "Two": "fa-hand-peace",
+    "Three": "fa-hand-spock",
+    "Four": "fa-hand-paper",
+    "Five": "fa-hand",
+    "Want": "fa-hand-holding",
+    "Need": "fa-hands",
+    "Give": "fa-hand-holding",
+    "Take": "fa-hand-rock",
+    "Mother": "fa-female",
+    "Father": "fa-male",
+    "Family": "fa-users",
+    "Friend": "fa-handshake"
+} %}
+
+<style>
+    .gesture-library-page {
+        max-width: 1200px;
+        margin: 25px auto;
+        padding: 15px;
+    }
+
+    /* Page heading */
+    .gesture-library-page .page-header {
+        text-align: center;
+        margin-bottom: 25px;
+    }
+
+    .gesture-library-page .page-header h2 {
+        font-size: 32px;
+        line-height: 1.35;
+        margin-bottom: 10px;
+        color: #172b3a;
+    }
+
+    .gesture-library-page .page-header h2 i {
+        color: #0f766e;
+        margin-right: 8px;
+    }
+
+    .gesture-library-page .subtitle {
+        font-size: 17px;
+        line-height: 1.7;
+        color: #64748b;
+    }
+
+    /* Introduction panel */
+    .gesture-intro {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 18px;
+        padding: 20px 22px;
+        margin-bottom: 24px;
+        border-radius: 12px;
+        background: #f0fdfa;
+        border: 1px solid #ccfbf1;
+    }
+
+    .gesture-intro h3 {
+        font-size: 21px;
+        line-height: 1.4;
+        margin: 0 0 8px;
+        color: #115e59;
+    }
+
+    .gesture-intro p {
+        margin: 0;
+        font-size: 16px;
+        line-height: 1.75;
+        color: #475569;
+    }
+
+    .gesture-intro-icon {
+        font-size: 40px;
+        color: #0f766e;
+        flex-shrink: 0;
+    }
+
+    /* Category filter */
+    .filter-section {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin-bottom: 20px;
+    }
+
+    .filter-section label {
+        font-size: 16px;
+        font-weight: 600;
+        color: #334155;
+    }
+
+    .filter-section select {
+        padding: 11px 14px;
+        border: 1px solid #cbd5e1;
+        border-radius: 8px;
+        background: white;
+        min-width: 190px;
+        min-height: 44px;
+        font-size: 16px;
+        color: #334155;
+    }
+
+    /* Gesture count */
+    .gesture-library-info {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 16px;
+        font-size: 16px;
+        line-height: 1.5;
+        color: #475569;
+    }
+
+    .gesture-count {
+        font-weight: 700;
+        color: #0f766e;
+    }
+
+    /* Gesture grid */
+    .gesture-library-page .gestures-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+        gap: 17px;
+    }
+
+    /* Gesture cards */
+    .gesture-library-page .gesture-card {
+        background: white;
+        border: 1px solid #e2e8f0;
+        border-radius: 12px;
+        padding: 18px;
+        min-width: 0;
+        box-shadow: 0 3px 10px rgba(15, 23, 42, .04);
+        transition: transform .2s ease, box-shadow .2s ease;
+    }
+
+    .gesture-library-page .gesture-card:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 6px 15px rgba(15, 23, 42, .08);
+    }
+
+    .gesture-library-page .gesture-icon-container {
+        width: 48px;
+        height: 48px;
+        border-radius: 11px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: #ccfbf1;
+        color: #0f766e;
+        font-size: 23px;
+        margin-bottom: 14px;
+    }
+
+    .gesture-library-page .gesture-header {
+        margin-bottom: 14px;
+    }
+
+    .gesture-library-page .gesture-header h3 {
+        font-size: 21px;
+        line-height: 1.4;
+        margin: 0 0 9px;
+        color: #0f172a;
+        overflow-wrap: anywhere;
+    }
+
+    .gesture-library-page .category-badge {
+        display: inline-block;
+        padding: 5px 11px;
+        border-radius: 20px;
+        background: #f0fdfa;
+        color: #0f766e;
+        font-size: 14px;
+        line-height: 1.5;
+        font-weight: 600;
+    }
+
+    .gesture-library-page .gesture-description h4 {
+        font-size: 16px;
+        line-height: 1.5;
+        margin: 0 0 7px;
+        color: #475569;
+    }
+
+    .gesture-library-page .gesture-description h4 i {
+        color: #0f766e;
+        margin-right: 5px;
+    }
+
+    .gesture-library-page .gesture-description p {
+        font-size: 16px;
+        line-height: 1.7;
+        color: #64748b;
+        margin: 0;
+        overflow-wrap: anywhere;
+    }
+
+    /* Empty states */
+    .empty-gesture-library,
+    .no-results {
+        text-align: center;
+        padding: 35px 18px;
+        color: #64748b;
+        background: #f8fafc;
+        border-radius: 12px;
+    }
+
+    .empty-gesture-library i,
+    .no-results i {
+        font-size: 35px;
+        color: #0f766e;
+        margin-bottom: 12px;
+    }
+
+    .empty-gesture-library h3,
+    .no-results h3 {
+        font-size: 21px;
+        line-height: 1.4;
+        color: #334155;
+    }
+
+    .empty-gesture-library p,
+    .no-results p {
+        font-size: 16px;
+        line-height: 1.7;
+    }
+
+    /* Keyboard accessibility */
+    .gesture-library-page select:focus-visible {
+        outline: 3px solid #14b8a6;
+        outline-offset: 3px;
+    }
+
+    /* Desktop */
+    @media (min-width: 1100px) {
+        .gesture-library-page .gestures-grid {
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+        }
+    }
+
+    /* Tablet */
+    @media (max-width: 700px) {
+        .gesture-library-page .gestures-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 12px;
+        }
+
+        .gesture-library-page .gesture-card {
+            padding: 15px;
+        }
+
+        .gesture-library-page .page-header h2 {
+            font-size: 28px;
+        }
+    }
+
+    /* Mobile */
+    @media (max-width: 450px) {
+        .gesture-library-page .gestures-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .gesture-library-page .page-header h2 {
+            font-size: 25px;
+        }
+
+        .gesture-library-page .subtitle {
+            font-size: 16px;
+        }
+
+        .gesture-intro {
+            padding: 15px;
+        }
+
+        .gesture-intro h3 {
+            font-size: 19px;
+        }
+
+        .gesture-intro p {
+            font-size: 15px;
+        }
+
+        .gesture-library-page .gesture-description p {
+            font-size: 15px;
+        }
+    }
+</style>
+
+<div class="container gesture-library-page">
+
+    <!-- PAGE HEADER -->
+    <div class="page-header">
+        <h2>
+            <i class="fas fa-sign-language"></i>
+            Indian Sign Language Gesture Library
+        </h2>
+
+        <p class="subtitle">
+            Explore the available gestures, their categories and meanings.
+        </p>
+    </div>
+
+    <!-- INTRODUCTION -->
+    <div class="gesture-intro">
+        <div>
+            <h3>Explore Sign Language</h3>
+            <p>
+                Discover the different gestures supported by our recognition
+                system and learn what each gesture represents.
+            </p>
+        </div>
+
+        <div class="gesture-intro-icon">
+            <i class="fas fa-hands"></i>
+        </div>
+    </div>
+
+    <!-- CATEGORY FILTER -->
+    <div class="filter-section">
+
+        <label for="category-filter">
+            <i class="fas fa-filter"></i>
+            Filter by category:
+        </label>
+
+        <select id="category-filter" onchange="filterGestures()">
+
+            <option value="">All Categories</option>
+
+            {% for cat in categories %}
+                <option
+                    value="{{ cat }}"
+                    {% if selected_category == cat %}selected{% endif %}
+                >
+                    {{ cat }}
+                </option>
+            {% endfor %}
+
+        </select>
+
+    </div>
+
+    <!-- GESTURE COUNT -->
+    <div class="gesture-library-info">
+
+        <span>
+            <i class="fas fa-book-open"></i>
+            Available Gestures
+        </span>
+
+        <span class="gesture-count">
+            {{ gestures|length }} Gestures
+        </span>
+
+    </div>
+
+    <!-- GESTURE CARDS -->
+    <div class="gestures-grid">
+
+        {% for g in gestures %}
+
+        <div class="gesture-card" data-category="{{ g.category }}">
+
+            <div class="gesture-icon-container">
+                <i class="fas {{ gesture_icons.get(g.name, 'fa-hand-paper') }}"></i>
+            </div>
+
+            <div class="gesture-header">
+
+                <h3>{{ g.name }}</h3>
+
+                <span class="category-badge">
+                    {{ g.category }}
+                </span>
+
+            </div>
+
+            <div class="gesture-description">
+
+                <h4>
+                    <i class="fas fa-info-circle"></i>
+                    Meaning
+                </h4>
+
+                <p>
+                    {{ g.description or "No description is currently available for this gesture." }}
+                </p>
+
+            </div>
+
+        </div>
+
+        {% else %}
+
+        <div class="empty-gesture-library">
+
+            <i class="fas fa-book-open"></i>
+
+            <h3>No Gestures Available</h3>
+
+            <p>
+                The gesture library is currently empty.
+                Please check again later.
+            </p>
+
+        </div>
+
+        {% endfor %}
+
+    </div>
+
+    <!-- NO FILTER RESULTS -->
+    <div class="no-results" style="display: none;">
+
+        <i class="fas fa-search"></i>
+
+        <h3>No Gestures Found</h3>
+
+        <p>
+            No gestures are available in this category.
+            Try selecting another category.
+        </p>
+
+    </div>
+
+</div>
+
+<script>
+"use strict";
+
+function filterGestures() {
+
+    const filter = document.getElementById("category-filter").value;
+
+    const cards = document.querySelectorAll(".gesture-card");
+
+    const noResults = document.querySelector(".no-results");
+
+    let visibleCount = 0;
+
+    cards.forEach(card => {
+
+        if (!filter || card.dataset.category === filter) {
+
+            card.style.display = "";
+
+            visibleCount++;
+
+        } else {
+
+            card.style.display = "none";
+
+        }
+
+    });
+
+    if (noResults) {
+
+        noResults.style.display =
+            visibleCount === 0 && cards.length > 0
+                ? "block"
+                : "none";
+
+    }
+
+}
+
+document.addEventListener("DOMContentLoaded", filterGestures);
+</script>
+
+{% endblock %}

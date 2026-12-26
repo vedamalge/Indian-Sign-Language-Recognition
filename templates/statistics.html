@@ -1,0 +1,468 @@
+{% extends "base.html" %}
+
+{% block title %}Statistics | Sign Language AI{% endblock %}
+
+{% block content %}
+
+<style>
+    .statistics-page {
+        max-width: 1100px;
+        margin: 0 auto;
+        padding: 30px 18px 45px;
+    }
+
+    .statistics-header {
+        margin-bottom: 28px;
+    }
+
+    .statistics-header h2 {
+        color: #172b3a;
+        font-size: 32px;
+        line-height: 1.3;
+        margin: 0 0 10px;
+        font-weight: 750;
+    }
+
+    .statistics-header h2 i {
+        color: #0f766e;
+        margin-right: 10px;
+    }
+
+    .statistics-header p {
+        color: #64748b;
+        font-size: 17px;
+        line-height: 1.7;
+        margin: 0;
+    }
+
+    .statistics-cards {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 17px;
+        margin-bottom: 28px;
+    }
+
+    .statistics-card {
+        background: white;
+        border: 1px solid #e2e8f0;
+        border-radius: 14px;
+        padding: 20px;
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        box-shadow: 0 4px 12px rgba(15,23,42,.035);
+        min-width: 0;
+    }
+
+    .statistics-icon {
+        width: 48px;
+        height: 48px;
+        flex-shrink: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 11px;
+        font-size: 20px;
+    }
+
+    .statistics-icon.teal {
+        background: #ccfbf1;
+        color: #0f766e;
+    }
+
+    .statistics-icon.green {
+        background: #dcfce7;
+        color: #15803d;
+    }
+
+    .statistics-icon.red {
+        background: #fee2e2;
+        color: #dc2626;
+    }
+
+    .statistics-icon.blue {
+        background: #dbeafe;
+        color: #2563eb;
+    }
+
+    .statistics-card h3 {
+        color: #172b3a;
+        font-size: 27px;
+        line-height: 1.3;
+        font-weight: 750;
+        margin: 0 0 5px;
+    }
+
+    .statistics-card p {
+        color: #64748b;
+        font-size: 15px;
+        line-height: 1.5;
+        margin: 0;
+    }
+
+    .statistics-chart-grid {
+        display: grid;
+        grid-template-columns: 1.4fr 1fr;
+        gap: 20px;
+        align-items: stretch;
+    }
+
+    .statistics-chart-card {
+        background: white;
+        border: 1px solid #e2e8f0;
+        border-radius: 14px;
+        padding: 23px;
+        box-shadow: 0 4px 12px rgba(15,23,42,.035);
+        min-width: 0;
+    }
+
+    .statistics-chart-heading {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin-bottom: 20px;
+    }
+
+    .statistics-chart-heading h3 {
+        color: #172b3a;
+        font-size: 21px;
+        line-height: 1.4;
+        margin: 0;
+        font-weight: 700;
+    }
+
+    .statistics-chart-heading h3 i {
+        color: #0f766e;
+        margin-right: 8px;
+    }
+
+    .chart-tag {
+        background: #f0fdfa;
+        color: #0f766e;
+        padding: 7px 12px;
+        border-radius: 20px;
+        font-size: 14px;
+        font-weight: 700;
+        white-space: nowrap;
+    }
+
+    .statistics-chart-area {
+        position: relative;
+        height: 270px;
+        width: 100%;
+    }
+
+    .statistics-chart-area.doughnut-area {
+        max-width: 320px;
+        margin: 0 auto;
+    }
+
+    .statistics-note {
+        margin-top: 22px;
+        padding: 16px 18px;
+        border-radius: 10px;
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        color: #475569;
+        font-size: 16px;
+        line-height: 1.8;
+    }
+
+    .statistics-note i {
+        color: #0f766e;
+        margin-right: 8px;
+    }
+
+    @media(max-width: 850px) {
+        .statistics-cards {
+            grid-template-columns: repeat(2, 1fr);
+        }
+
+        .statistics-chart-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .statistics-chart-area.doughnut-area {
+            max-width: 300px;
+        }
+    }
+
+    @media(max-width: 480px) {
+        .statistics-page {
+            padding: 24px 13px 35px;
+        }
+
+        .statistics-header h2 {
+            font-size: 28px;
+        }
+
+        .statistics-header p {
+            font-size: 16px;
+        }
+
+        .statistics-cards {
+            gap: 11px;
+        }
+
+        .statistics-card {
+            padding: 14px 11px;
+            gap: 10px;
+        }
+
+        .statistics-icon {
+            width: 38px;
+            height: 38px;
+            font-size: 16px;
+        }
+
+        .statistics-card h3 {
+            font-size: 22px;
+        }
+
+        .statistics-card p {
+            font-size: 14px;
+        }
+
+        .statistics-chart-card {
+            padding: 17px 14px;
+        }
+
+        .statistics-chart-heading h3 {
+            font-size: 19px;
+        }
+
+        .statistics-chart-area {
+            height: 235px;
+        }
+
+        .statistics-note {
+            font-size: 15px;
+            padding: 14px;
+        }
+    }
+
+    @media(max-width: 350px) {
+        .statistics-cards {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+
+<div class="statistics-page">
+
+    <div class="statistics-header">
+        <h2>
+            <i class="fas fa-chart-bar"></i>
+            Usage Statistics
+        </h2>
+        <p>
+            Overview of your recorded gesture recognition activity.
+        </p>
+    </div>
+
+    <div class="statistics-cards">
+
+        <div class="statistics-card">
+            <div class="statistics-icon teal">
+                <i class="fas fa-tasks"></i>
+            </div>
+            <div>
+                <h3>{{ stats.total_predictions or 0 }}</h3>
+                <p>Total Predictions</p>
+            </div>
+        </div>
+
+        <div class="statistics-card">
+            <div class="statistics-icon green">
+                <i class="fas fa-check-circle"></i>
+            </div>
+            <div>
+                <h3>{{ stats.successful_predictions or 0 }}</h3>
+                <p>Successful Responses</p>
+            </div>
+        </div>
+
+        <div class="statistics-card">
+            <div class="statistics-icon red">
+                <i class="fas fa-times-circle"></i>
+            </div>
+            <div>
+                <h3>{{ stats.failed_predictions or 0 }}</h3>
+                <p>Failed Responses</p>
+            </div>
+        </div>
+
+        <div class="statistics-card">
+            <div class="statistics-icon blue">
+                <i class="fas fa-clock"></i>
+            </div>
+            <div>
+                <h3>{{ recent_predictions or 0 }}</h3>
+                <p>Recent Activity (7 days)</p>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="statistics-chart-grid">
+
+        <div class="statistics-chart-card">
+
+            <div class="statistics-chart-heading">
+                <h3>
+                    <i class="fas fa-chart-bar"></i>
+                    Gesture Distribution
+                </h3>
+                <span class="chart-tag">Recorded Data</span>
+            </div>
+
+            <div class="statistics-chart-area">
+                <canvas id="gestureChart"></canvas>
+            </div>
+
+        </div>
+
+        <div class="statistics-chart-card">
+
+            <div class="statistics-chart-heading">
+                <h3>
+                    <i class="fas fa-chart-pie"></i>
+                    Response Overview
+                </h3>
+                <span class="chart-tag">Recorded Data</span>
+            </div>
+
+            <div class="statistics-chart-area doughnut-area">
+                <canvas id="successChart"></canvas>
+            </div>
+
+        </div>
+
+    </div>
+
+    <div class="statistics-note">
+        <i class="fas fa-info-circle"></i>
+        These statistics represent recorded application activity and
+        response counts. They do not represent independently measured
+        model accuracy or real-world sign language translation accuracy.
+    </div>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const gestureCanvas = document.getElementById("gestureChart");
+    const successCanvas = document.getElementById("successChart");
+
+    const gestureStats = {{ gesture_stats | tojson }};
+
+    const labels = gestureStats.map(stat => stat[0]);
+    const data = gestureStats.map(stat => stat[1]);
+
+    if (gestureCanvas) {
+        new Chart(gestureCanvas.getContext("2d"), {
+            type: "bar",
+
+            data: {
+                labels: labels,
+                datasets: [{
+                    label: "Recorded Predictions",
+                    data: data,
+                    backgroundColor: "rgba(15, 118, 110, 0.75)",
+                    borderColor: "#0f766e",
+                    borderWidth: 1,
+                    borderRadius: 5,
+                    maxBarThickness: 32
+                }]
+            },
+
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+
+                plugins: {
+                    legend: {
+                        display: false
+                    }
+                },
+
+                scales: {
+                    x: {
+                        grid: {
+                            display: false
+                        },
+                        ticks: {
+                            color: "#64748b",
+                            font: {
+                                size: 13
+                            }
+                        }
+                    },
+
+                    y: {
+                        beginAtZero: true,
+                        ticks: {
+                            precision: 0,
+                            color: "#64748b",
+                            font: {
+                                size: 13
+                            }
+                        },
+                        grid: {
+                            color: "#f1f5f9"
+                        }
+                    }
+                }
+            }
+        });
+    }
+
+    const successful = {{ stats.successful_predictions or 0 }};
+    const failed = {{ stats.failed_predictions or 0 }};
+
+    if (successCanvas) {
+        new Chart(successCanvas.getContext("2d"), {
+            type: "doughnut",
+
+            data: {
+                labels: ["Successful Responses", "Failed Responses"],
+
+                datasets: [{
+                    data: [successful, failed],
+                    backgroundColor: ["#0f766e", "#ef4444"],
+                    borderWidth: 0,
+                    hoverOffset: 5
+                }]
+            },
+
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                cutout: "68%",
+
+                plugins: {
+                    legend: {
+                        position: "bottom",
+                        labels: {
+                            usePointStyle: true,
+                            padding: 18,
+                            color: "#475569",
+                            font: {
+                                size: 14
+                            }
+                        }
+                    }
+                }
+            }
+        });
+    }
+
+});
+</script>
+
+{% endblock %}

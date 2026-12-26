@@ -1,0 +1,484 @@
+{% extends "base.html" %}
+
+{% block title %}ISL Learning Quiz | Sign Language AI{% endblock %}
+
+{% block extra_css %}
+<style>
+.quiz-page{max-width:1150px;margin:0 auto;padding:25px 0 50px}
+.quiz-hero{padding:35px;border-radius:20px;background:linear-gradient(120deg,#0f766e,#115e59);color:white;margin-bottom:28px}
+.quiz-hero h1{color:white;font-size:clamp(30px,4vw,38px);line-height:1.3;margin:0 0 14px}
+.quiz-hero p{color:rgba(255,255,255,.94);font-size:17px;line-height:1.75;margin:0;max-width:750px}
+.quiz-layout{display:grid;grid-template-columns:minmax(0,1fr) 290px;gap:22px;align-items:start}
+.quiz-card,.quiz-sidebar{background:white;border:1px solid #e2e8f0;border-radius:17px;padding:25px;box-shadow:0 5px 18px rgba(15,23,42,.04)}
+.quiz-top{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-bottom:16px}
+.quiz-level{color:#0f766e;font-weight:700;font-size:16px}
+.quiz-count,.quiz-score{color:#475569;font-size:15px;font-weight:600}
+.quiz-progress{height:10px;background:#e2e8f0;border-radius:20px;overflow:hidden;margin-bottom:17px}
+.quiz-progress-bar{height:100%;width:0%;background:#0f766e;transition:width .3s ease}
+.question-text{color:#172b3a;font-size:23px;line-height:1.45;margin:0 0 8px}
+
+/* Large, clear image with compact spacing */
+.sign-image-container{
+    display:none;
+    margin:4px 0 8px;
+    padding:0;
+    text-align:center;
+    background:#ffffff !important;
+    background-image:none !important;
+    border:0 !important;
+    box-shadow:none !important;
+}
+
+.sign-image{
+    display:block;
+    width:280px;
+    height:220px;
+    max-width:100%;
+    object-fit:contain;
+    margin:0 auto;
+    padding:0;
+    border:0;
+    border-radius:0;
+    background:#ffffff !important;
+    background-image:none !important;
+    box-shadow:none !important;
+    filter:none !important;
+}
+
+.quiz-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+.quiz-option{text-align:left;padding:14px 17px;min-height:52px;border:1px solid #cbd5e1;border-radius:11px;background:white;color:#334155;cursor:pointer;font-size:17px;line-height:1.5;transition:.2s}
+.quiz-option:hover{border-color:#0f766e;background:#f0fdfa}
+.quiz-option:focus-visible,.quiz-nav-button:focus-visible,.restart-button:focus-visible{outline:3px solid #14b8a6;outline-offset:3px}
+.quiz-option.correct{background:#dcfce7;border-color:#16a34a;color:#166534}
+.quiz-option.wrong{background:#fee2e2;border-color:#dc2626;color:#991b1b}
+.quiz-feedback{display:none;padding:15px 17px;border-radius:10px;margin-top:14px;line-height:1.65;font-size:16px}
+.quiz-feedback.correct{display:block;background:#dcfce7;color:#166534}
+.quiz-feedback.wrong{display:block;background:#fee2e2;color:#991b1b}
+.quiz-navigation{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-top:18px}
+.quiz-nav-button{padding:12px 19px;min-height:46px;border:0;border-radius:9px;font-size:16px;font-weight:700;cursor:pointer;transition:.2s}
+.quiz-nav-button:disabled{opacity:.4;cursor:not-allowed}
+.quiz-previous{background:#e2e8f0;color:#334155}
+.quiz-previous:hover:not(:disabled){background:#cbd5e1}
+.quiz-skip{background:#f1f5f9;color:#475569;border:1px solid #cbd5e1}
+.quiz-skip:hover{background:#e2e8f0}
+.quiz-next{background:#0f766e;color:white}
+.quiz-next:hover{background:#115e59}
+.quiz-sidebar h3{color:#0f172a;font-size:21px;line-height:1.4;margin:0 0 17px}
+.quiz-stat{display:flex;justify-content:space-between;padding:13px 0;border-bottom:1px solid #e2e8f0;color:#475569;font-size:15px;line-height:1.5;gap:10px}
+.quiz-stat strong{color:#0f172a;font-size:16px}
+.quiz-note{margin-top:19px;color:#475569;font-size:15px;line-height:1.7}
+.quiz-result{display:none;background:white;padding:32px;border:1px solid #e2e8f0;border-radius:17px;text-align:center;box-shadow:0 5px 18px rgba(15,23,42,.04)}
+.quiz-result-icon{font-size:52px;color:#0f766e;margin-bottom:14px}
+.quiz-result h2{color:#0f172a;font-size:28px;line-height:1.4;margin-bottom:12px}
+.quiz-result>p{font-size:17px;line-height:1.6}
+.final-score{font-size:46px;color:#0f766e;font-weight:800;margin:17px 0}
+.section-scores{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px;margin:27px 0}
+.section-score{padding:18px;border-radius:12px;background:#f0fdfa;border:1px solid #ccfbf1}
+.section-score strong{display:block;color:#0f766e;font-size:24px;margin-top:9px}
+.section-score span{color:#475569;font-size:15px;line-height:1.5}
+.restart-button{border:0;border-radius:9px;background:#0f766e;color:white;padding:13px 23px;min-height:46px;cursor:pointer;font-size:16px;font-weight:700}
+.restart-button:hover{background:#115e59}
+.result-message{color:#475569;line-height:1.7;margin:17px 0;font-size:16px}
+.quiz-save-status{color:#475569;font-size:15px;line-height:1.6;margin:13px 0}
+
+@media(max-width:850px){
+.quiz-layout{grid-template-columns:1fr}
+.quiz-sidebar{order:2}
+}
+
+@media(max-width:600px){
+.quiz-page{padding:15px 10px 35px}
+.quiz-hero{padding:26px 20px}
+.quiz-hero h1{font-size:29px}
+.quiz-hero p{font-size:16px}
+.quiz-card,.quiz-sidebar{padding:19px}
+.quiz-top{gap:10px}
+.quiz-level{font-size:15px}
+.quiz-count,.quiz-score{font-size:14px}
+.quiz-options{grid-template-columns:1fr}
+.quiz-option{font-size:16px;padding:14px}
+.section-scores{grid-template-columns:1fr}
+.question-text{font-size:20px;margin-bottom:7px}
+.sign-image-container{margin:3px 0 7px}
+.sign-image{width:100%;max-width:280px;height:210px}
+.quiz-nav-button{padding:11px 14px;font-size:15px}
+.quiz-result{padding:23px 17px}
+.quiz-result h2{font-size:25px}
+.final-score{font-size:40px}
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="quiz-page">
+
+<section class="quiz-hero">
+<h1><i class="fas fa-graduation-cap"></i> Sign Language Learning Quiz</h1>
+<p>Test your knowledge with three interactive levels. Explore sign language basics, practise alphabet recognition and challenge yourself with numbers.</p>
+</section>
+
+<div class="quiz-layout">
+<main>
+
+<section class="quiz-card" id="quiz-main">
+
+<div class="quiz-top">
+<span class="quiz-level" id="section-label">Level 1 – Sign Language Explorer</span>
+<span class="quiz-count" id="question-count">Question 1 of 44</span>
+<span class="quiz-score" id="question-score">Score: 0</span>
+</div>
+
+<div class="quiz-progress"><div class="quiz-progress-bar" id="progress-bar"></div></div>
+
+<h2 class="question-text" id="question-text">Loading question...</h2>
+
+<div class="sign-image-container" id="sign-image-container">
+<img id="sign-image" class="sign-image" src="" alt="Sign language hand gesture">
+</div>
+
+<div class="quiz-options" id="quiz-options"></div>
+<div class="quiz-feedback" id="quiz-feedback"></div>
+
+<div class="quiz-navigation">
+<button class="quiz-nav-button quiz-previous" id="previous-button" type="button" onclick="movePrevious()">
+<i class="fas fa-arrow-left"></i> Previous
+</button>
+<button class="quiz-nav-button quiz-skip" id="skip-button" type="button" onclick="skipQuestion()">
+Skip <i class="fas fa-forward"></i>
+</button>
+<button class="quiz-nav-button quiz-next" id="next-button" type="button" onclick="moveNext()">
+Next <i class="fas fa-arrow-right"></i>
+</button>
+</div>
+</section>
+
+<section class="quiz-result" id="quiz-result">
+<div class="quiz-result-icon"><i class="fas fa-trophy"></i></div>
+<h2>Quiz Completed!</h2>
+<p>Your final score</p>
+<div class="final-score" id="final-score">0 / 44</div>
+<p id="unanswered-result"></p>
+
+<div class="section-scores">
+<div class="section-score"><span>Level 1 – Explorer</span><strong id="level-one-score">0 / 8</strong></div>
+<div class="section-score"><span>Level 2 – Alphabet</span><strong id="level-two-score">0 / 26</strong></div>
+<div class="section-score"><span>Level 3 – Numbers</span><strong id="level-three-score">0 / 10</strong></div>
+</div>
+
+<p class="result-message" id="result-message"></p>
+<p class="quiz-save-status" id="quiz-save-status" aria-live="polite">Saving your result...</p>
+
+<button class="restart-button" type="button" onclick="restartQuiz()">
+<i class="fas fa-redo"></i> Restart Quiz
+</button>
+</section>
+</main>
+
+<aside class="quiz-sidebar">
+<h3><i class="fas fa-chart-bar"></i> Quiz Overview</h3>
+<div class="quiz-stat"><span>Total Questions</span><strong>44</strong></div>
+<div class="quiz-stat"><span>Answered</span><strong id="answered-count">0</strong></div>
+<div class="quiz-stat"><span>Skipped / Unanswered</span><strong id="skipped-count">44</strong></div>
+<div class="quiz-stat"><span>Correct Answers</span><strong id="correct-count">0</strong></div>
+<div class="quiz-stat"><span>Level 1 Score</span><strong id="sidebar-level-one">0 / 8</strong></div>
+<div class="quiz-stat"><span>Level 2 Score</span><strong id="sidebar-level-two">0 / 26</strong></div>
+<div class="quiz-stat"><span>Level 3 Score</span><strong id="sidebar-level-three">0 / 10</strong></div>
+<p class="quiz-note">You can revisit previous questions, change your answers and skip questions. Your final answers and quiz score will be saved in your activity history.</p>
+</aside>
+</div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+"use strict";
+
+(function(){
+const totalQuestions=44;
+
+const levelOneQuestions=[
+{question:"What is sign language?",options:["A visual language using signs and expressions","A type of written language","A spoken language only","A computer programming language"],answer:0,explanation:"Sign languages use visual communication, including hand movements, facial expressions and body movements."},
+{question:"Who commonly uses sign languages?",options:["Only teachers","Deaf and hard-of-hearing people and other sign language users","Only children","Only doctors"],answer:1,explanation:"Sign languages are used by Deaf communities and many other people who communicate through signing."},
+{question:"What is an important part of many signs?",options:["Handshape","Shoe size","Hair colour","Height"],answer:0,explanation:"Handshape is one of the important components of signed communication."},
+{question:"What can facial expressions communicate in sign language?",options:["Only emotions","Nothing","Meaning and grammatical information","Only numbers"],answer:2,explanation:"Facial expressions and other non-manual features can contribute to meaning and grammar."},
+{question:"What is Indian Sign Language commonly abbreviated as?",options:["ASL","ISL","BSL","CSL"],answer:1,explanation:"ISL stands for Indian Sign Language."},
+{question:"Why is sign language important?",options:["It supports accessible communication","It replaces every spoken language","It is only used in schools","It is only used for entertainment"],answer:0,explanation:"Sign languages provide an important means of communication and participation."},
+{question:"Which features can be used together in signed communication?",options:["Handshape, movement and location","Only handwriting","Only sound","Only eye colour"],answer:0,explanation:"Handshape, movement, location and non-manual features can work together."},
+{question:"Is every sign language the same throughout the world?",options:["Yes, all are identical","No, sign languages differ across communities","Only alphabet signs differ","Only numbers differ"],answer:1,explanation:"Different communities have their own sign languages, vocabulary and grammar."}
+];
+
+const alphabet="ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("");
+const numbers=["0","1","2","3","4","5","6","7","8","9"];
+
+function shuffle(array){
+const result=[...array];
+for(let i=result.length-1;i>0;i--){
+const j=Math.floor(Math.random()*(i+1));
+[result[i],result[j]]=[result[j],result[i]];
+}
+return result;
+}
+
+function createImageQuestions(items,folder,title){
+return items.map(item=>{
+const options=shuffle([item,...shuffle(items.filter(value=>value!==item)).slice(0,3)]);
+return{
+question:"Identify the "+title+" shown in the image.",
+image:"{{ url_for('static', filename='') }}"+folder+"/"+item+".png",
+options,
+answer:options.indexOf(item),
+explanation:"The correct answer is "+item+"."
+};
+});
+}
+
+const levels=[
+{name:"Level 1 – Sign Language Explorer",questions:levelOneQuestions},
+{name:"Level 2 – ISL Alphabet Challenge",questions:createImageQuestions(alphabet,"images/isl_alphabet","ISL alphabet")},
+{name:"Level 3 – Number Master",questions:createImageQuestions(numbers,"images/isl_numbers","number")}
+];
+
+const allQuestions=levels.flatMap(level=>level.questions);
+let answers=Array(totalQuestions).fill(null);
+let currentIndex=0;
+let quizSaved=false;
+
+const el=id=>document.getElementById(id);
+
+function calculateScores(){
+let totalScore=0;
+const levelScores=[0,0,0];
+let answered=0;
+
+allQuestions.forEach((question,index)=>{
+const selected=answers[index];
+if(selected===null)return;
+answered++;
+if(selected===question.answer){
+totalScore++;
+if(index<8)levelScores[0]++;
+else if(index<34)levelScores[1]++;
+else levelScores[2]++;
+}
+});
+
+return{totalScore,levelScores,answered,unanswered:totalQuestions-answered};
+}
+
+function updateSidebar(){
+const scores=calculateScores();
+el("answered-count").textContent=scores.answered;
+el("skipped-count").textContent=scores.unanswered;
+el("correct-count").textContent=scores.totalScore;
+el("question-score").textContent="Score: "+scores.totalScore;
+el("sidebar-level-one").textContent=scores.levelScores[0]+" / 8";
+el("sidebar-level-two").textContent=scores.levelScores[1]+" / 26";
+el("sidebar-level-three").textContent=scores.levelScores[2]+" / 10";
+}
+
+function renderQuestion(){
+const question=allQuestions[currentIndex];
+const savedAnswer=answers[currentIndex];
+
+el("section-label").textContent=currentIndex<8?levels[0].name:currentIndex<34?levels[1].name:levels[2].name;
+el("question-count").textContent="Question "+(currentIndex+1)+" of "+totalQuestions;
+el("question-text").textContent=question.question;
+el("progress-bar").style.width=((currentIndex+1)/totalQuestions*100)+"%";
+
+const imageContainer=el("sign-image-container");
+const image=el("sign-image");
+
+if(question.image){
+imageContainer.style.display="block";
+image.src=question.image;
+image.alt=question.question;
+}else{
+imageContainer.style.display="none";
+image.removeAttribute("src");
+}
+
+const optionsContainer=el("quiz-options");
+optionsContainer.innerHTML="";
+
+question.options.forEach((option,index)=>{
+const button=document.createElement("button");
+button.type="button";
+button.className="quiz-option";
+button.textContent=option;
+
+if(savedAnswer!==null){
+if(index===question.answer)button.classList.add("correct");
+if(index===savedAnswer&&savedAnswer!==question.answer)button.classList.add("wrong");
+}
+
+button.addEventListener("click",()=>chooseAnswer(index));
+optionsContainer.appendChild(button);
+});
+
+const feedback=el("quiz-feedback");
+
+if(savedAnswer!==null){
+feedback.className=savedAnswer===question.answer?"quiz-feedback correct":"quiz-feedback wrong";
+feedback.textContent=(savedAnswer===question.answer?"Correct! ":"Incorrect. ")+question.explanation;
+}else{
+feedback.className="quiz-feedback";
+feedback.textContent="";
+}
+
+el("previous-button").disabled=currentIndex===0;
+el("skip-button").style.display="inline-block";
+el("next-button").style.display=savedAnswer!==null?"inline-block":"none";
+updateSidebar();
+}
+
+function chooseAnswer(index){
+const question=allQuestions[currentIndex];
+answers[currentIndex]=index;
+
+const buttons=el("quiz-options").querySelectorAll(".quiz-option");
+
+buttons.forEach((button,buttonIndex)=>{
+button.classList.remove("correct","wrong");
+if(buttonIndex===question.answer)button.classList.add("correct");
+if(buttonIndex===index&&index!==question.answer)button.classList.add("wrong");
+});
+
+const feedback=el("quiz-feedback");
+feedback.className=index===question.answer?"quiz-feedback correct":"quiz-feedback wrong";
+feedback.textContent=(index===question.answer?"Correct! ":"Incorrect. ")+question.explanation;
+
+el("next-button").style.display="inline-block";
+updateSidebar();
+}
+
+function moveNext(){
+if(currentIndex>=totalQuestions-1){showResult();return;}
+currentIndex++;
+renderQuestion();
+}
+
+function movePrevious(){
+if(currentIndex<=0)return;
+currentIndex--;
+renderQuestion();
+}
+
+function skipQuestion(){
+if(currentIndex>=totalQuestions-1){showResult();return;}
+currentIndex++;
+renderQuestion();
+}
+
+function buildAnswerDetails(){
+return allQuestions.map((question,index)=>{
+const selected=answers[index];
+return{
+question_number:index+1,
+question:question.question,
+selected_answer:selected===null?"Unanswered":question.options[selected],
+correct_answer:question.options[question.answer],
+is_correct:selected!==null&&selected===question.answer
+};
+});
+}
+
+async function saveQuizResult(){
+if(quizSaved)return;
+
+quizSaved=true;
+const scores=calculateScores();
+const percentage=(scores.totalScore/totalQuestions)*100;
+
+const resultDetails={
+total_questions:totalQuestions,
+score:scores.totalScore,
+percentage:Number(percentage.toFixed(1)),
+answered:scores.answered,
+unanswered:scores.unanswered,
+levels:{
+explorer:{score:scores.levelScores[0],total:8},
+alphabet:{score:scores.levelScores[1],total:26},
+numbers:{score:scores.levelScores[2],total:10}
+},
+answers:buildAnswerDetails()
+};
+
+el("quiz-save-status").textContent="Saving your result to activity history...";
+
+try{
+const response=await fetch("/api/activity",{
+method:"POST",
+headers:{"Content-Type":"application/json"},
+body:JSON.stringify({
+activity_type:"quiz",
+title:"Sign Language Quiz – "+scores.totalScore+" / "+totalQuestions,
+content:JSON.stringify(resultDetails)
+})
+});
+
+let result={};
+try{result=await response.json();}catch(e){}
+
+if(!response.ok||result.success===false){
+throw new Error(result.message||result.error||"Unable to save quiz result.");
+}
+
+el("quiz-save-status").textContent="✓ Your quiz score and answers have been saved to your History.";
+
+}catch(error){
+quizSaved=false;
+el("quiz-save-status").textContent="Your quiz is complete, but saving failed. Please try again.";
+console.error("Quiz history error:",error);
+}
+}
+
+function showResult(){
+const scores=calculateScores();
+const percentage=(scores.totalScore/totalQuestions)*100;
+
+el("quiz-main").style.display="none";
+el("quiz-result").style.display="block";
+el("final-score").textContent=scores.totalScore+" / "+totalQuestions;
+el("level-one-score").textContent=scores.levelScores[0]+" / 8";
+el("level-two-score").textContent=scores.levelScores[1]+" / 26";
+el("level-three-score").textContent=scores.levelScores[2]+" / 10";
+
+el("unanswered-result").textContent="Answered: "+scores.answered+" | Skipped / Unanswered: "+scores.unanswered;
+
+let message;
+if(percentage>=85)message="Excellent work! You performed very well.";
+else if(percentage>=65)message="Good job! Keep practising and improving.";
+else if(percentage>=40)message="Nice effort! Review the topics and try again.";
+else message="Keep learning! Practice will help you improve.";
+
+el("result-message").textContent=message;
+el("progress-bar").style.width="100%";
+updateSidebar();
+saveQuizResult();
+}
+
+function restartQuiz(){
+currentIndex=0;
+answers=Array(totalQuestions).fill(null);
+quizSaved=false;
+
+el("quiz-result").style.display="none";
+el("quiz-main").style.display="block";
+el("quiz-save-status").textContent="";
+
+renderQuestion();
+}
+
+el("sign-image").addEventListener("error",function(){
+this.alt="Image not available";
+});
+
+window.moveNext=moveNext;
+window.movePrevious=movePrevious;
+window.skipQuestion=skipQuestion;
+window.restartQuiz=restartQuiz;
+
+renderQuestion();
+})();
+</script>
+{% endblock %}

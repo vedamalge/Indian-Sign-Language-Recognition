@@ -1,0 +1,1308 @@
+{% extends "base.html" %}
+
+{% block title %}Learn Indian Sign Language{% endblock %}
+
+{% block extra_css %}
+<style>
+.learn-page {
+    max-width: 1150px;
+    margin: auto;
+    padding: 10px 15px 50px;
+    color: #172b3a;
+}
+
+.learn-hero {
+    background: linear-gradient(120deg, #0f766e, #115e59);
+    color: white;
+    padding: 45px;
+    border-radius: 20px;
+    margin-bottom: 30px;
+}
+
+.learn-hero h1 {
+    font-size: 36px;
+    line-height: 1.35;
+    margin-bottom: 15px;
+}
+
+.learn-hero p {
+    max-width: 700px;
+    font-size: 17px;
+    line-height: 1.8;
+    margin: 0;
+}
+
+.learn-progress {
+    background: white;
+    padding: 25px;
+    border-radius: 15px;
+    margin-bottom: 32px;
+    border: 1px solid #e2e8f0;
+    box-shadow: 0 3px 12px rgba(15,23,42,.04);
+}
+
+.learn-progress h3 {
+    font-size: 23px;
+    margin-bottom: 10px;
+}
+
+.learn-progress > p {
+    font-size: 17px;
+    line-height: 1.7;
+    color: #475569;
+}
+
+.progress-track {
+    height: 14px;
+    background: #e2e8f0;
+    border-radius: 20px;
+    overflow: hidden;
+    margin-top: 15px;
+}
+
+.progress-fill {
+    height: 100%;
+    width: 0%;
+    background: #0f766e;
+    transition: width .3s;
+}
+
+.learn-message {
+    padding: 13px 16px;
+    border-radius: 9px;
+    margin-top: 14px;
+    background: #f1f5f9;
+    color: #334155;
+    font-size: 15px;
+    line-height: 1.7;
+}
+
+.learn-section-heading {
+    font-size: 28px;
+    line-height: 1.4;
+    margin-bottom: 8px;
+}
+
+.learn-section-description {
+    font-size: 17px;
+    line-height: 1.7;
+    color: #64748b;
+    margin-bottom: 20px;
+}
+
+.lesson-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 20px;
+    margin: 22px 0 35px;
+}
+
+.lesson-card {
+    background: white;
+    border: 1px solid #e2e8f0;
+    border-radius: 16px;
+    padding: 24px;
+    transition: transform .2s, box-shadow .2s;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+}
+
+.lesson-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 8px 25px rgba(15,23,42,.08);
+}
+
+.lesson-icon {
+    width: 52px;
+    height: 52px;
+    border-radius: 13px;
+    background: #ccfbf1;
+    color: #0f766e;
+    display: grid;
+    place-items: center;
+    font-size: 23px;
+    margin-bottom: 17px;
+}
+
+.lesson-card h3 {
+    font-size: 21px;
+    line-height: 1.45;
+    margin-bottom: 10px;
+    color: #0f172a;
+}
+
+.lesson-card p {
+    color: #64748b;
+    font-size: 16px;
+    line-height: 1.75;
+    margin-bottom: 10px;
+    flex-grow: 1;
+}
+
+.lesson-meta {
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+    width: 100%;
+    font-size: 14px;
+    color: #64748b;
+    margin: 15px 0 18px;
+}
+
+.learn-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    background: #0f766e;
+    color: white !important;
+    border: none;
+    padding: 12px 19px;
+    min-height: 46px;
+    border-radius: 9px;
+    text-decoration: none;
+    cursor: pointer;
+    font-size: 16px;
+    font-weight: 600;
+    line-height: 1.4;
+    transition: background .2s;
+}
+
+.learn-btn:hover {
+    background: #115e59;
+}
+
+.learn-btn:disabled {
+    opacity: .6;
+    cursor: not-allowed;
+}
+
+.learn-btn.secondary {
+    background: #e6fffa;
+    color: #115e59 !important;
+}
+
+.learn-btn.secondary:hover {
+    background: #ccfbf1;
+}
+
+.lesson-status {
+    font-size: 15px;
+    font-weight: 600;
+    margin-top: 12px;
+}
+
+.completed-badge {
+    color: #15803d;
+    font-weight: 700;
+    font-size: 15px;
+}
+
+.lesson-view {
+    display: none;
+    background: white;
+    border: 1px solid #e2e8f0;
+    border-radius: 18px;
+    padding: 30px;
+    margin-top: 25px;
+    box-shadow: 0 4px 15px rgba(15,23,42,.04);
+}
+
+.lesson-view.active {
+    display: block;
+}
+
+.lesson-view > h2 {
+    font-size: 28px;
+    line-height: 1.4;
+    color: #172b3a;
+    margin: 22px 0 10px;
+}
+
+.lesson-view > p {
+    font-size: 17px;
+    line-height: 1.7;
+    color: #64748b;
+}
+
+.video-container {
+    background: #0f172a;
+    border-radius: 13px;
+    overflow: hidden;
+    margin: 18px 0 12px;
+    min-height: 280px;
+    display: grid;
+    place-items: center;
+}
+
+.video-container video {
+    width: 100%;
+    max-height: 520px;
+    display: none;
+    background: #0f172a;
+}
+
+.video-placeholder {
+    color: white;
+    text-align: center;
+    padding: 40px 25px;
+    line-height: 1.8;
+}
+
+.video-placeholder h3 {
+    font-size: 22px;
+    margin: 15px 0 8px;
+}
+
+.video-placeholder p {
+    font-size: 16px;
+    max-width: 550px;
+    margin: auto;
+}
+
+.video-title {
+    font-size: 17px;
+    font-weight: 700;
+    color: #172b3a;
+    margin: 14px 0 10px;
+}
+
+.video-error {
+    display: none;
+    padding: 12px 15px;
+    margin: 10px 0;
+    background: #fef2f2;
+    color: #991b1b;
+    border: 1px solid #fecaca;
+    border-radius: 9px;
+    font-size: 15px;
+    line-height: 1.6;
+}
+
+.video-playlist {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 10px;
+    margin: 12px 0 24px;
+}
+
+.video-playlist:empty {
+    display: none;
+}
+
+.video-select-btn {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    text-align: left;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    padding: 12px 14px;
+    min-height: 50px;
+    color: #334155;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background .2s, border-color .2s;
+}
+
+.video-select-btn:hover {
+    background: #f0fdfa;
+    border-color: #0f766e;
+}
+
+.video-select-btn.active {
+    background: #ccfbf1;
+    border-color: #0f766e;
+    color: #115e59;
+}
+
+.video-select-btn i {
+    font-size: 17px;
+    flex-shrink: 0;
+}
+
+.video-select-btn .video-number {
+    font-size: 13px;
+    color: #64748b;
+    min-width: 20px;
+}
+
+.lesson-content {
+    color: #475569;
+    font-size: 17px;
+    line-height: 1.9;
+    margin: 22px 0;
+}
+
+.activity-box {
+    background: #f0fdfa;
+    border: 1px solid #99f6e4;
+    border-radius: 13px;
+    padding: 24px;
+    margin-top: 25px;
+}
+
+.activity-box h3 {
+    font-size: 21px;
+    line-height: 1.5;
+    color: #115e59;
+    margin-bottom: 12px;
+}
+
+.activity-box > p {
+    font-size: 17px;
+    line-height: 1.7;
+    color: #334155;
+}
+
+.activity-options {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 13px;
+    margin-top: 18px;
+}
+
+.activity-option {
+    padding: 14px 16px;
+    min-height: 48px;
+    background: white;
+    border: 1px solid #cbd5e1;
+    border-radius: 9px;
+    cursor: pointer;
+    font-size: 16px;
+    line-height: 1.5;
+    color: #334155;
+    text-align: left;
+}
+
+.activity-option:hover:not(:disabled) {
+    border-color: #0f766e;
+    background: #f8fffd;
+}
+
+.activity-option:disabled {
+    cursor: default;
+    opacity: .9;
+}
+
+.activity-option.correct {
+    background: #dcfce7;
+    border-color: #16a34a;
+    color: #166534;
+}
+
+.activity-option.incorrect {
+    background: #fee2e2;
+    border-color: #dc2626;
+    color: #991b1b;
+}
+
+#activity-feedback {
+    font-size: 16px;
+    font-weight: 600;
+    line-height: 1.6;
+    margin-top: 15px;
+}
+
+.number-section {
+    margin: 25px 0;
+    padding: 22px;
+    border: 1px solid #e2e8f0;
+    border-radius: 13px;
+    background: #f8fafc;
+}
+
+.number-section h3,
+.communication-section h3 {
+    font-size: 22px;
+    margin-bottom: 9px;
+    color: #172b3a;
+}
+
+.number-section > p,
+.communication-section > p {
+    font-size: 16px;
+    line-height: 1.7;
+    color: #475569;
+    margin-bottom: 17px;
+}
+
+.number-gallery {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+    gap: 15px;
+}
+
+.number-card {
+    background: white;
+    border: 1px solid #e2e8f0;
+    border-radius: 11px;
+    padding: 12px;
+    text-align: center;
+}
+
+.number-card img {
+    width: 100%;
+    max-width: 150px;
+    height: 150px;
+    object-fit: contain;
+    display: block;
+    margin: auto;
+}
+
+.number-card span {
+    display: block;
+    font-size: 17px;
+    font-weight: 700;
+    color: #172b3a;
+    margin-top: 8px;
+}
+
+.communication-section {
+    margin: 25px 0;
+    padding: 22px;
+    border: 1px solid #e2e8f0;
+    border-radius: 13px;
+    background: white;
+}
+
+.communication-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.communication-buttons button {
+    border: 1px solid #99f6e4;
+    border-radius: 9px;
+    background: #f0fdfa;
+    color: #115e59;
+    padding: 11px 15px;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.communication-buttons button:hover {
+    background: #ccfbf1;
+}
+
+.lesson-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 25px;
+}
+
+@media (max-width: 650px) {
+    .learn-hero {
+        padding: 28px 22px;
+    }
+
+    .learn-hero h1 {
+        font-size: 29px;
+    }
+
+    .lesson-view {
+        padding: 20px;
+    }
+
+    .video-container {
+        min-height: 200px;
+    }
+
+    .number-card img {
+        height: 125px;
+    }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="learn-page">
+
+    <section class="learn-hero">
+        <h1>Learn Indian Sign Language</h1>
+        <p>
+            Learn useful Indian Sign Language signs through video demonstrations,
+            guided lessons and interactive activities. Follow the lessons at your
+            own pace and practise what you learn.
+        </p>
+    </section>
+
+    <section class="learn-progress">
+        <h3>Your Learning Progress</h3>
+        <p id="progress-text">Loading your learning progress...</p>
+        <div class="progress-track">
+            <div class="progress-fill" id="progress-fill"></div>
+        </div>
+        <div class="learn-message" id="progress-message">
+            Complete lessons to track your progress.
+        </div>
+    </section>
+
+    <section>
+        <h2 class="learn-section-heading">Choose a lesson</h2>
+        <p class="learn-section-description">
+            Select a topic to watch demonstrations and complete its learning activity.
+        </p>
+
+        <div class="lesson-grid">
+
+            <article class="lesson-card">
+                <div class="lesson-icon"><i class="fas fa-smile"></i></div>
+                <h3>Basics and Feelings</h3>
+                <p>Learn signs related to emotions and common expressions.</p>
+                <div class="lesson-meta">
+                    <span>5 video lessons</span>
+                    <span>Beginner</span>
+                </div>
+                <button class="learn-btn" onclick="openLesson('basics')">
+                    Start lesson <i class="fas fa-arrow-right"></i>
+                </button>
+                <div class="lesson-status" id="status-basics"></div>
+            </article>
+
+            <article class="lesson-card">
+                <div class="lesson-icon"><i class="fas fa-handshake"></i></div>
+                <h3>Greetings</h3>
+                <p>Learn common greetings and ways to say hello and goodbye.</p>
+                <div class="lesson-meta">
+                    <span>6 video lessons</span>
+                    <span>Beginner</span>
+                </div>
+                <button class="learn-btn" onclick="openLesson('greetings')">
+                    Start lesson <i class="fas fa-arrow-right"></i>
+                </button>
+                <div class="lesson-status" id="status-greetings"></div>
+            </article>
+
+            <article class="lesson-card">
+                <div class="lesson-icon"><i class="fas fa-users"></i></div>
+                <h3>Family and People</h3>
+                <p>Learn signs for family members and people around you.</p>
+                <div class="lesson-meta">
+                    <span>4 video lessons</span>
+                    <span>Beginner</span>
+                </div>
+                <button class="learn-btn" onclick="openLesson('family')">
+                    Start lesson <i class="fas fa-arrow-right"></i>
+                </button>
+                <div class="lesson-status" id="status-family"></div>
+            </article>
+
+            <article class="lesson-card">
+                <div class="lesson-icon"><i class="fas fa-comments"></i></div>
+                <h3>Everyday Communication</h3>
+                <p>Learn useful signs for common everyday situations.</p>
+                <div class="lesson-meta">
+                    <span>5 video lessons</span>
+                    <span>Beginner</span>
+                </div>
+                <button class="learn-btn" onclick="openLesson('everyday')">
+                    Start lesson <i class="fas fa-arrow-right"></i>
+                </button>
+                <div class="lesson-status" id="status-everyday"></div>
+            </article>
+
+            <article class="lesson-card">
+                <div class="lesson-icon"><i class="fas fa-sort-numeric-up"></i></div>
+                <h3>Numbers</h3>
+                <p>Explore the number signs from zero to nine.</p>
+                <div class="lesson-meta">
+                    <span>10 number images</span>
+                    <span>Beginner</span>
+                </div>
+                <button class="learn-btn" onclick="openLesson('numbers')">
+                    Start lesson <i class="fas fa-arrow-right"></i>
+                </button>
+                <div class="lesson-status" id="status-numbers"></div>
+            </article>
+
+            <article class="lesson-card">
+                <div class="lesson-icon"><i class="fas fa-font"></i></div>
+                <h3>ISL Alphabet A–Z</h3>
+                <p>Learn the alphabet using visual references for all 26 letters.</p>
+                <div class="lesson-meta">
+                    <span>26 letters</span>
+                    <span>Beginner</span>
+                </div>
+                <button class="learn-btn" onclick="openLesson('alphabet')">
+                    Start learning <i class="fas fa-arrow-right"></i>
+                </button>
+            </article>
+
+            <article class="lesson-card">
+                <div class="lesson-icon"><i class="fas fa-video"></i></div>
+                <h3>Practise Your Signs</h3>
+                <p>Open the gesture recognition page to practise supported signs.</p>
+                <div class="lesson-meta">
+                    <span>Webcam practice</span>
+                    <span>Interactive</span>
+                </div>
+                <a class="learn-btn" href="{{ url_for('detect') }}">
+                    Open practice <i class="fas fa-arrow-right"></i>
+                </a>
+            </article>
+
+        </div>
+    </section>
+
+    <!-- BASICS LESSON -->
+    <section class="lesson-view" id="lesson-basics">
+        <button class="learn-btn secondary" onclick="closeLesson()">
+            <i class="fas fa-arrow-left"></i> Back to lessons
+        </button>
+
+        <h2>Basics and Feelings</h2>
+        <p>Watch each demonstration and learn signs connected with feelings and expressions.</p>
+
+        <div class="video-title" id="video-title-basics">Select a video to begin.</div>
+
+        <div class="video-container">
+            <div class="video-placeholder" id="placeholder-basics">
+                <i class="fas fa-play-circle fa-3x"></i>
+                <h3>Choose a video below</h3>
+                <p>Select a lesson video to watch its demonstration.</p>
+            </div>
+            <video id="video-basics" controls playsinline preload="metadata"></video>
+        </div>
+
+        <div class="video-error" id="error-basics"></div>
+        <div class="video-playlist" id="playlist-basics"></div>
+
+        <div class="lesson-content">
+            <p>Observe the hand shape, palm direction and movement shown in each demonstration. Repeat the sign slowly and compare your hand position with the video.</p>
+        </div>
+
+        <div class="activity-box">
+            <h3>Quick activity</h3>
+            <p>Which of these words describes a feeling?</p>
+            <div class="activity-options">
+                <button class="activity-option" onclick="checkAnswer(this, false)">Bathroom</button>
+                <button class="activity-option" onclick="checkAnswer(this, true)">Happy</button>
+                <button class="activity-option" onclick="checkAnswer(this, false)">Water</button>
+            </div>
+            <div id="activity-feedback"></div>
+        </div>
+
+        <div class="lesson-actions">
+            <button class="learn-btn" onclick="completeLesson('basics')">
+                Mark lesson complete
+            </button>
+            <a class="learn-btn secondary" href="{{ url_for('detect') }}">
+                Practise a supported sign
+            </a>
+        </div>
+    </section>
+
+    <!-- GREETINGS LESSON -->
+    <section class="lesson-view" id="lesson-greetings">
+        <button class="learn-btn secondary" onclick="closeLesson()">
+            <i class="fas fa-arrow-left"></i> Back to lessons
+        </button>
+
+        <h2>Greetings</h2>
+        <p>Learn common greetings and ways to communicate politely.</p>
+
+        <div class="video-title" id="video-title-greetings">Select a video to begin.</div>
+
+        <div class="video-container">
+            <div class="video-placeholder" id="placeholder-greetings">
+                <i class="fas fa-play-circle fa-3x"></i>
+                <h3>Choose a video below</h3>
+                <p>Select a lesson video to watch its demonstration.</p>
+            </div>
+            <video id="video-greetings" controls playsinline preload="metadata"></video>
+        </div>
+
+        <div class="video-error" id="error-greetings"></div>
+        <div class="video-playlist" id="playlist-greetings"></div>
+
+        <div class="lesson-content">
+            <p>Practise each greeting while observing the demonstration. Pay attention to the hand position and movement. Repeat the signs at a comfortable pace.</p>
+        </div>
+
+        <div class="activity-box">
+            <h3>Quick activity</h3>
+            <p>Which word is commonly used when meeting someone?</p>
+            <div class="activity-options">
+                <button class="activity-option" onclick="checkAnswer(this, true)">Hello</button>
+                <button class="activity-option" onclick="checkAnswer(this, false)">Bathroom</button>
+                <button class="activity-option" onclick="checkAnswer(this, false)">Tomorrow</button>
+            </div>
+            <div id="activity-feedback"></div>
+        </div>
+
+        <div class="lesson-actions">
+            <button class="learn-btn" onclick="completeLesson('greetings')">
+                Mark lesson complete
+            </button>
+            <a class="learn-btn secondary" href="{{ url_for('detect') }}">
+                Practise a supported sign
+            </a>
+        </div>
+    </section>
+
+    <!-- FAMILY LESSON -->
+    <section class="lesson-view" id="lesson-family">
+        <button class="learn-btn secondary" onclick="closeLesson()">
+            <i class="fas fa-arrow-left"></i> Back to lessons
+        </button>
+
+        <h2>Family and People</h2>
+        <p>Learn signs for family members and people around you.</p>
+
+        <div class="video-title" id="video-title-family">Select a video to begin.</div>
+
+        <div class="video-container">
+            <div class="video-placeholder" id="placeholder-family">
+                <i class="fas fa-play-circle fa-3x"></i>
+                <h3>Choose a video below</h3>
+                <p>Select a lesson video to watch its demonstration.</p>
+            </div>
+            <video id="video-family" controls playsinline preload="metadata"></video>
+        </div>
+
+        <div class="video-error" id="error-family"></div>
+        <div class="video-playlist" id="playlist-family"></div>
+
+        <div class="lesson-content">
+            <p>Observe the demonstration for each family-related sign. Practise the hand shape and direction shown in the video.</p>
+        </div>
+
+        <div class="activity-box">
+            <h3>Quick activity</h3>
+            <p>Which of these words refers to a family member?</p>
+            <div class="activity-options">
+                <button class="activity-option" onclick="checkAnswer(this, false)">Water</button>
+                <button class="activity-option" onclick="checkAnswer(this, true)">Mother</button>
+                <button class="activity-option" onclick="checkAnswer(this, false)">Today</button>
+            </div>
+            <div id="activity-feedback"></div>
+        </div>
+
+        <div class="lesson-actions">
+            <button class="learn-btn" onclick="completeLesson('family')">
+                Mark lesson complete
+            </button>
+            <a class="learn-btn secondary" href="{{ url_for('detect') }}">
+                Practise a supported sign
+            </a>
+        </div>
+    </section>
+
+    <!-- EVERYDAY LESSON -->
+    <section class="lesson-view" id="lesson-everyday">
+        <button class="learn-btn secondary" onclick="closeLesson()">
+            <i class="fas fa-arrow-left"></i> Back to lessons
+        </button>
+
+        <h2>Everyday Communication</h2>
+        <p>Learn useful signs for common everyday situations.</p>
+
+        <div class="video-title" id="video-title-everyday">Select a video to begin.</div>
+
+        <div class="video-container">
+            <div class="video-placeholder" id="placeholder-everyday">
+                <i class="fas fa-play-circle fa-3x"></i>
+                <h3>Choose a video below</h3>
+                <p>Select a lesson video to watch its demonstration.</p>
+            </div>
+            <video id="video-everyday" controls playsinline preload="metadata"></video>
+        </div>
+
+        <div class="video-error" id="error-everyday"></div>
+        <div class="video-playlist" id="playlist-everyday"></div>
+
+        <div class="lesson-content">
+            <p>These signs can be useful in everyday conversations. Watch each video carefully and practise the sign several times.</p>
+        </div>
+
+        <div class="communication-section">
+            <h3>Explore common expressions</h3>
+            <p>Select an expression to play its demonstration video.</p>
+            <div class="communication-buttons">
+                <button onclick="playLessonVideo('everyday', 'what')">What</button>
+                <button onclick="playLessonVideo('everyday', 'where')">Where</button>
+                <button onclick="playLessonVideo('everyday', 'why')">Why</button>
+                <button onclick="playLessonVideo('everyday', 'water')">Water</button>
+                <button onclick="playLessonVideo('everyday', 'bathroom')">Bathroom</button>
+            </div>
+        </div>
+
+        <div class="activity-box">
+            <h3>Quick activity</h3>
+            <p>Which sign would be useful when asking for drinking water?</p>
+            <div class="activity-options">
+                <button class="activity-option" onclick="checkAnswer(this, false)">Goodbye</button>
+                <button class="activity-option" onclick="checkAnswer(this, true)">Water</button>
+                <button class="activity-option" onclick="checkAnswer(this, false)">Friend</button>
+            </div>
+            <div id="activity-feedback"></div>
+        </div>
+
+        <div class="lesson-actions">
+            <button class="learn-btn" onclick="completeLesson('everyday')">
+                Mark lesson complete
+            </button>
+            <a class="learn-btn secondary" href="{{ url_for('detect') }}">
+                Practise a supported sign
+            </a>
+        </div>
+    </section>
+
+    <!-- NUMBERS LESSON -->
+    <section class="lesson-view" id="lesson-numbers">
+        <button class="learn-btn secondary" onclick="closeLesson()">
+            <i class="fas fa-arrow-left"></i> Back to lessons
+        </button>
+
+        <h2>Numbers</h2>
+        <p>Explore the number signs from zero to nine using the images below.</p>
+
+        <div class="number-section">
+            <h3>ISL Number Signs</h3>
+            <p>Study each image and practise the corresponding hand position.</p>
+
+            <div class="number-gallery">
+                {% for number in range(0, 10) %}
+                <div class="number-card">
+                    <img
+                        src="{{ url_for('static', filename='images/isl_numbers/' ~ number|string ~ '.png') }}"
+                        alt="Indian Sign Language number {{ number }}"
+                        loading="lazy"
+                        onerror="this.style.display='none'; this.nextElementSibling.textContent='Image unavailable';"
+                    >
+                    <span>Number {{ number }}</span>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <div class="activity-box">
+            <h3>Quick activity</h3>
+            <p>Which number comes immediately after two?</p>
+            <div class="activity-options">
+                <button class="activity-option" onclick="checkAnswer(this, false)">One</button>
+                <button class="activity-option" onclick="checkAnswer(this, true)">Three</button>
+                <button class="activity-option" onclick="checkAnswer(this, false)">Five</button>
+            </div>
+            <div id="activity-feedback"></div>
+        </div>
+
+        <div class="lesson-actions">
+            <button class="learn-btn" onclick="completeLesson('numbers')">
+                Mark lesson complete
+            </button>
+        </div>
+    </section>
+
+    <!-- ALPHABET LESSON -->
+    <section class="lesson-view" id="lesson-alphabet">
+        <button class="learn-btn secondary" onclick="closeLesson()">
+            <i class="fas fa-arrow-left"></i> Back to lessons
+        </button>
+
+        <h2>Indian Sign Language Alphabet A–Z</h2>
+
+        <p>
+            Explore all 26 letters and their corresponding alphabet images.
+            Study each hand position and practise the signs.
+        </p>
+
+        <div class="number-section">
+            <h3>Learn the Alphabet</h3>
+
+            <p>
+                Study each image to become familiar with the hand position
+                for the corresponding letter.
+            </p>
+
+            <div class="number-gallery">
+                {% for letter in "ABCDEFGHIJKLMNOPQRSTUVWXYZ" %}
+                <div class="number-card">
+                    <img
+                        src="{{ url_for('static', filename='images/isl_alphabet/' ~ letter ~ '.png') }}"
+                        alt="Indian Sign Language alphabet {{ letter }}"
+                        loading="lazy"
+                        onerror="this.style.display='none'; this.nextElementSibling.textContent='Image unavailable';"
+                    >
+                    <span>Letter {{ letter }}</span>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <div class="activity-box">
+            <h3>Quick Alphabet Activity</h3>
+
+            <p>Which letter comes immediately after C?</p>
+
+            <div class="activity-options">
+                <button class="activity-option" onclick="checkAnswer(this, false)">B</button>
+                <button class="activity-option" onclick="checkAnswer(this, true)">D</button>
+                <button class="activity-option" onclick="checkAnswer(this, false)">E</button>
+            </div>
+
+            <div id="activity-feedback"></div>
+        </div>
+
+        <div class="lesson-content">
+            <p>
+                Practise recognising each letter and compare the hand positions
+                carefully. Some letters may involve movement, so use the images
+                as visual references rather than assuming every sign is static.
+            </p>
+        </div>
+    </section>
+
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+const lessonVideos = {
+    basics: [
+        { title: "Angry", file: "angry.mp4" },
+        { title: "Sad", file: "sad.mp4" },
+        { title: "Happy", file: "happy.mp4" },
+        { title: "Help", file: "help.mp4" },
+        { title: "Cry", file: "cry.mp4" }
+    ],
+
+    greetings: [
+        { title: "Hello", file: "hello.mp4" },
+        { title: "Good Morning", file: "good_morning.mp4" },
+        { title: "Good Afternoon", file: "good_afternoon.mp4" },
+        { title: "Good Evening", file: "good_evening.mp4" },
+        { title: "Good Night", file: "good_night.mp4" },
+        { title: "Goodbye", file: "goodbye.mp4" }
+    ],
+
+    family: [
+        { title: "Family", file: "family.mp4" },
+        { title: "Father", file: "father.mp4" },
+        { title: "Mother", file: "mother.mp4" },
+        { title: "Friend", file: "friend.mp4" }
+    ],
+
+    everyday: [
+        { title: "Bathroom", file: "bathroom.mp4" },
+        { title: "Water", file: "water.mp4" },
+        { title: "What", file: "what.mp4" },
+        { title: "Where", file: "where.mp4" },
+        { title: "Why", file: "why.mp4" }
+    ]
+};
+
+const videoFolders = {
+    basics: "basics",
+    greetings: "greetings",
+    family: "family",
+    everyday: "everyday"
+};
+
+let currentLesson = null;
+
+function openLesson(slug) {
+    closeLesson();
+
+    const lesson = document.getElementById("lesson-" + slug);
+
+    if (!lesson) {
+        return;
+    }
+
+    lesson.classList.add("active");
+    currentLesson = slug;
+
+    lesson.scrollIntoView({
+        behavior: "smooth",
+        block: "start"
+    });
+
+    if (lessonVideos[slug]) {
+        buildPlaylist(slug);
+    }
+
+    loadProgress();
+}
+
+function closeLesson() {
+    document.querySelectorAll(".lesson-view").forEach(section => {
+        section.classList.remove("active");
+    });
+
+    document.querySelectorAll(".lesson-view video").forEach(video => {
+        video.pause();
+        video.removeAttribute("src");
+        video.load();
+        video.style.display = "none";
+    });
+
+    document.querySelectorAll(".video-placeholder").forEach(placeholder => {
+        placeholder.style.display = "block";
+    });
+
+    document.querySelectorAll(".video-error").forEach(error => {
+        error.style.display = "none";
+        error.textContent = "";
+    });
+
+    currentLesson = null;
+}
+
+function buildPlaylist(slug) {
+    const playlist = document.getElementById("playlist-" + slug);
+
+    if (!playlist || !lessonVideos[slug]) {
+        return;
+    }
+
+    playlist.innerHTML = "";
+
+    lessonVideos[slug].forEach((item, index) => {
+        const button = document.createElement("button");
+
+        button.type = "button";
+        button.className = "video-select-btn";
+
+        button.innerHTML = `
+            <span class="video-number">${index + 1}.</span>
+            <i class="fas fa-play-circle"></i>
+            <span>${item.title}</span>
+        `;
+
+        button.addEventListener("click", () => {
+            playLessonVideo(slug, item.file.replace(".mp4", ""));
+        });
+
+        playlist.appendChild(button);
+    });
+}
+
+function playLessonVideo(slug, videoName) {
+    const videos = lessonVideos[slug];
+
+    if (!videos) {
+        return;
+    }
+
+    const selectedVideo = videos.find(item =>
+        item.file.replace(".mp4", "") === videoName
+    );
+
+    if (!selectedVideo) {
+        return;
+    }
+
+    const video = document.getElementById("video-" + slug);
+    const placeholder = document.getElementById("placeholder-" + slug);
+    const errorBox = document.getElementById("error-" + slug);
+    const title = document.getElementById("video-title-" + slug);
+
+    if (!video || !placeholder || !errorBox) {
+        return;
+    }
+
+    const folder = videoFolders[slug];
+
+    const videoPath =
+        `/static/videos/isl_learn_videos_organized/${folder}/${selectedVideo.file}`;
+
+    video.pause();
+    video.style.display = "block";
+    placeholder.style.display = "none";
+
+    errorBox.style.display = "none";
+    errorBox.textContent = "";
+
+    title.textContent = selectedVideo.title;
+
+    document.querySelectorAll(`#playlist-${slug} .video-select-btn`)
+        .forEach(button => {
+            button.classList.remove("active");
+
+            if (button.textContent.includes(selectedVideo.title)) {
+                button.classList.add("active");
+            }
+        });
+
+    video.onerror = function() {
+        errorBox.textContent =
+            "This video file is unavailable or its format is not supported. " +
+            "Check that the file exists in the correct folder and that your browser supports its format.";
+
+        errorBox.style.display = "block";
+    };
+
+    video.onloadeddata = function() {
+        errorBox.style.display = "none";
+    };
+
+    video.src = videoPath;
+    video.load();
+
+    video.play().catch(() => {
+        // The user can start playback using the video controls.
+    });
+}
+
+function checkAnswer(button, isCorrect) {
+    const activityBox = button.closest(".activity-box");
+
+    if (!activityBox) {
+        return;
+    }
+
+    const options = activityBox.querySelectorAll(".activity-option");
+    const feedback = activityBox.querySelector("#activity-feedback");
+
+    options.forEach(option => {
+        option.disabled = true;
+    });
+
+    if (isCorrect) {
+        button.classList.add("correct");
+        feedback.textContent = "Correct! Well done.";
+        feedback.style.color = "#166534";
+    } else {
+        button.classList.add("incorrect");
+        feedback.textContent =
+            "Not quite. Review the lesson and try again next time.";
+        feedback.style.color = "#991b1b";
+
+        options.forEach(option => {
+            if (option.getAttribute("onclick").includes("true")) {
+                option.classList.add("correct");
+            }
+        });
+    }
+}
+
+async function completeLesson(slug) {
+    const button = document.querySelector(
+        `#lesson-${slug} .lesson-actions button`
+    );
+
+    if (button) {
+        button.disabled = true;
+        button.textContent = "Saving...";
+    }
+
+    try {
+        const response = await fetch("/api/learn/complete", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                lesson_slug: slug
+            })
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(data.message || "Unable to save progress.");
+        }
+
+        const status = document.getElementById("status-" + slug);
+
+        if (status) {
+            status.innerHTML =
+                '<span class="completed-badge">✓ Completed</span>';
+        }
+
+        const message = document.getElementById("progress-message");
+
+        if (message) {
+            message.textContent = "Your lesson completion has been saved.";
+        }
+
+        await loadProgress();
+
+        if (button) {
+            button.textContent = "Lesson completed";
+        }
+
+    } catch (error) {
+        if (button) {
+            button.disabled = false;
+            button.textContent = "Mark lesson complete";
+        }
+
+        alert(error.message || "Could not save your lesson progress.");
+    }
+}
+
+async function loadProgress() {
+    try {
+        const response = await fetch("/api/learn/progress");
+
+        if (!response.ok) {
+            throw new Error("Progress could not be loaded.");
+        }
+
+        const data = await response.json();
+
+        const completed = data.completed_lessons || [];
+        const total = 5;
+        const count = completed.length;
+        const percentage = Math.min(100, Math.round((count / total) * 100));
+
+        const progressText = document.getElementById("progress-text");
+        const progressFill = document.getElementById("progress-fill");
+        const progressMessage = document.getElementById("progress-message");
+
+        if (progressText) {
+            progressText.textContent =
+                `${count} of ${total} lessons completed (${percentage}%).`;
+        }
+
+        if (progressFill) {
+            progressFill.style.width = percentage + "%";
+        }
+
+        if (progressMessage) {
+            progressMessage.textContent = percentage === 100
+                ? "Excellent! You have completed all available lessons."
+                : "Keep learning and complete the remaining lessons at your own pace.";
+        }
+
+        completed.forEach(slug => {
+            const status = document.getElementById("status-" + slug);
+
+            if (status) {
+                status.innerHTML =
+                    '<span class="completed-badge">✓ Completed</span>';
+            }
+
+            const button = document.querySelector(
+                `#lesson-${slug} .lesson-actions button`
+            );
+
+            if (button) {
+                button.disabled = true;
+                button.textContent = "Lesson completed";
+            }
+        });
+
+    } catch (error) {
+        const progressText = document.getElementById("progress-text");
+
+        if (progressText) {
+            progressText.textContent =
+                "Your learning progress is currently unavailable.";
+        }
+    }
+}
+
+document.addEventListener("DOMContentLoaded", loadProgress);
+</script>
+{% endblock %}

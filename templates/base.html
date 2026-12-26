@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>{% block title %}Sign Language AI{% endblock %}</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}?v=14">
+
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+    <style>
+        /* =========================================
+           NAVBAR AND FOOTER READABILITY
+        ========================================= */
+
+        /* Keep the menu checkbox accessible to keyboard users */
+        #menu-toggle {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            padding: 0;
+            margin: -1px;
+            overflow: hidden;
+            clip: rect(0, 0, 0, 0);
+            white-space: nowrap;
+            border: 0;
+        }
+
+        #menu-toggle:focus-visible + .menu-icon {
+            outline: 2px solid #14b8a6;
+            outline-offset: 4px;
+            border-radius: 5px;
+        }
+
+        /* Logo */
+        .navbar .logo,
+        .footer .footer-logo {
+            font-size: 23px !important;
+            font-weight: 700;
+            line-height: 1.3;
+        }
+
+        .navbar .logo i,
+        .footer .footer-logo i {
+            font-size: 22px;
+        }
+
+        /* Navigation links - preserve original spacing */
+        .navbar .nav-links .nav-link {
+            position: relative;
+            font-size: 16px !important;
+            font-weight: 600;
+            line-height: 1.5;
+            text-decoration: none;
+            transition: color 0.2s ease;
+        }
+
+        .navbar .nav-links .nav-link i {
+            font-size: 15px;
+            margin-right: 5px;
+        }
+
+        /* Active page underline */
+        .navbar .nav-links .nav-link::after {
+            content: "";
+            position: absolute;
+            left: 0;
+            right: 0;
+            bottom: -5px;
+            height: 3px;
+            background: #14b8a6;
+            border-radius: 10px;
+            transform: scaleX(0);
+            transform-origin: center;
+            transition: transform 0.25s ease;
+        }
+
+        .navbar .nav-links .nav-link.active {
+            color: #0f766e !important;
+            font-weight: 700;
+        }
+
+        .navbar .nav-links .nav-link.active::after {
+            transform: scaleX(1);
+        }
+
+        .navbar .nav-links .nav-link:hover {
+            color: #0f766e;
+        }
+
+        .navbar .nav-links .nav-link:hover::after {
+            transform: scaleX(1);
+        }
+
+        /* Mobile menu icon */
+        .navbar .menu-icon {
+            font-size: 25px;
+            cursor: pointer;
+        }
+
+        /* Footer description */
+        .footer .footer-brand p {
+            font-size: 16px !important;
+            line-height: 1.7;
+        }
+
+        /* Footer headings */
+        .footer .footer-links h3,
+        .footer .footer-social h3 {
+            font-size: 19px !important;
+            line-height: 1.4;
+            margin-bottom: 15px;
+        }
+
+        /* Footer links */
+        .footer .footer-links a,
+        .footer .footer-social a {
+            font-size: 15px !important;
+            line-height: 1.8;
+        }
+
+        /* Footer copyright and bottom text */
+        .footer .footer-bottom p {
+            font-size: 14px !important;
+            line-height: 1.6;
+        }
+
+        /* Keyboard navigation visibility */
+        .navbar a:focus-visible,
+        .footer a:focus-visible {
+            outline: 2px solid #14b8a6;
+            outline-offset: 4px;
+            border-radius: 4px;
+        }
+
+        /* Mobile readability */
+        @media (max-width: 768px) {
+            .navbar .logo,
+            .footer .footer-logo {
+                font-size: 22px !important;
+            }
+
+            .navbar .nav-links .nav-link {
+                font-size: 16px !important;
+            }
+
+            .footer .footer-brand p {
+                font-size: 15px !important;
+            }
+
+            .footer .footer-links a,
+            .footer .footer-social a {
+                font-size: 15px !important;
+            }
+
+            .footer .footer-bottom p {
+                font-size: 14px !important;
+            }
+
+            /* Active link in the mobile menu */
+            .navbar .nav-links .nav-link.active {
+                color: #0f766e !important;
+            }
+        }
+    </style>
+
+    {% block extra_css %}{% endblock %}
+</head>
+
+<body>
+
+    <nav class="navbar">
+        <div class="nav-container">
+
+            <a href="{{ url_for('index') }}" class="logo">
+                <i class="fas fa-hands-asl-interpreting"></i>
+                Sign<span class="logo-highlight">AI</span>
+            </a>
+
+            <input type="checkbox" id="menu-toggle">
+
+            <label for="menu-toggle"
+                   class="menu-icon"
+                   aria-label="Toggle navigation menu">
+                <i class="fas fa-bars"></i>
+            </label>
+
+            <ul class="nav-links">
+
+                <li>
+                    <a href="{{ url_for('index') }}"
+                       class="nav-link {% if request.endpoint == 'index' %}active{% endif %}"
+                       {% if request.endpoint == 'index' %}aria-current="page"{% endif %}>
+                        <i class="fas fa-home"></i> Home
+                    </a>
+                </li>
+
+                <li>
+                    <a href="{{ url_for('detect') }}"
+                       class="nav-link {% if request.endpoint == 'detect' %}active{% endif %}"
+                       {% if request.endpoint == 'detect' %}aria-current="page"{% endif %}>
+                        <i class="fas fa-camera"></i> Detect
+                    </a>
+                </li>
+
+                <li>
+                    <a href="{{ url_for('gestures') }}"
+                       class="nav-link {% if request.endpoint == 'gestures' %}active{% endif %}"
+                       {% if request.endpoint == 'gestures' %}aria-current="page"{% endif %}>
+                        <i class="fas fa-hands"></i> Gestures
+                    </a>
+                </li>
+
+                <li>
+                    <a href="{{ url_for('learn') }}"
+                       class="nav-link {% if request.endpoint == 'learn' %}active{% endif %}"
+                       {% if request.endpoint == 'learn' %}aria-current="page"{% endif %}>
+                        <i class="fas fa-graduation-cap"></i> Learn
+                    </a>
+                </li>
+
+                <li>
+                    <a href="{{ url_for('quiz') }}"
+                       class="nav-link {% if request.endpoint == 'quiz' %}active{% endif %}"
+                       {% if request.endpoint == 'quiz' %}aria-current="page"{% endif %}>
+                        <i class="fas fa-clipboard-question"></i> Quiz
+                    </a>
+                </li>
+
+                <li>
+                    <a href="{{ url_for('history') }}"
+                       class="nav-link {% if request.endpoint == 'history' %}active{% endif %}"
+                       {% if request.endpoint == 'history' %}aria-current="page"{% endif %}>
+                        <i class="fas fa-history"></i> History
+                    </a>
+                </li>
+
+                <li>
+                    <a href="{{ url_for('statistics') }}"
+                       class="nav-link {% if request.endpoint == 'statistics' %}active{% endif %}"
+                       {% if request.endpoint == 'statistics' %}aria-current="page"{% endif %}>
+                        <i class="fas fa-chart-bar"></i> Statistics
+                    </a>
+                </li>
+
+                <li>
+                    <a href="{{ url_for('about') }}"
+                       class="nav-link {% if request.endpoint == 'about' %}active{% endif %}"
+                       {% if request.endpoint == 'about' %}aria-current="page"{% endif %}>
+                        <i class="fas fa-info-circle"></i> About
+                    </a>
+                </li>
+
+                {% if session.get('user_id') %}
+
+                <li>
+                    <a href="{{ url_for('profile') }}"
+                       class="nav-link {% if request.endpoint in ['profile', 'edit_profile', 'change_password'] %}active{% endif %}"
+                       {% if request.endpoint in ['profile', 'edit_profile', 'change_password'] %}aria-current="page"{% endif %}>
+                        <i class="fas fa-user"></i> Profile
+                    </a>
+                </li>
+
+                <li>
+                    <a href="{{ url_for('logout') }}" class="nav-link">
+                        <i class="fas fa-sign-out-alt"></i> Logout
+                    </a>
+                </li>
+
+                {% else %}
+
+                <li>
+                    <a href="{{ url_for('login') }}"
+                       class="nav-link {% if request.endpoint == 'login' %}active{% endif %}"
+                       {% if request.endpoint == 'login' %}aria-current="page"{% endif %}>
+                        <i class="fas fa-sign-in-alt"></i> Login
+                    </a>
+                </li>
+
+                <li>
+                    <a href="{{ url_for('register') }}"
+                       class="nav-link {% if request.endpoint == 'register' %}active{% endif %}"
+                       {% if request.endpoint == 'register' %}aria-current="page"{% endif %}>
+                        <i class="fas fa-user-plus"></i> Register
+                    </a>
+                </li>
+
+                {% endif %}
+
+            </ul>
+        </div>
+    </nav>
+
+    <main class="container">
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer class="footer">
+
+        <div class="footer-container">
+
+            <div class="footer-brand">
+
+                <a href="{{ url_for('index') }}" class="footer-logo">
+                    <i class="fas fa-hands-asl-interpreting"></i>
+                    Sign<span class="logo-highlight">AI</span>
+                </a>
+
+                <p>
+                    Making communication more accessible through
+                    technology and sign language recognition.
+                </p>
+
+            </div>
+
+            <div class="footer-links">
+
+                <h3>Quick Links</h3>
+
+                <a href="{{ url_for('index') }}">Home</a>
+                <a href="{{ url_for('detect') }}">Detection</a>
+                <a href="{{ url_for('gestures') }}">Gestures</a>
+                <a href="{{ url_for('learn') }}">Learn</a>
+                <a href="{{ url_for('quiz') }}">Quiz</a>
+                <a href="{{ url_for('about') }}">About Us</a>
+
+            </div>
+
+            <div class="footer-social">
+
+                <h3>Explore</h3>
+
+                <a href="{{ url_for('history') }}">Prediction History</a>
+                <a href="{{ url_for('statistics') }}">Statistics</a>
+
+                {% if session.get('user_id') %}
+                    <a href="{{ url_for('profile') }}">My Profile</a>
+                {% else %}
+                    <a href="{{ url_for('login') }}">Login</a>
+                    <a href="{{ url_for('register') }}">Create Account</a>
+                {% endif %}
+
+            </div>
+
+        </div>
+
+        <div class="footer-bottom">
+
+            <p>
+                &copy; 2026 SignAI. All rights reserved.
+            </p>
+
+            <p>
+                Powered by AI, MediaPipe and Deep Learning
+            </p>
+
+        </div>
+
+    </footer>
+
+    {% block extra_js %}{% endblock %}
+
+</body>
+</html>

@@ -1,0 +1,465 @@
+{% extends "base.html" %}
+
+{% block title %}My Profile | Sign Language AI{% endblock %}
+
+{% block content %}
+
+<style>
+.profile-page {
+    max-width: 900px;
+    margin: 25px auto;
+    padding: 15px;
+    color: #172b3a;
+}
+
+/* Page heading */
+.profile-heading {
+    margin-bottom: 22px;
+}
+
+.profile-heading h2 {
+    font-size: 32px;
+    line-height: 1.3;
+    margin: 0 0 8px;
+    color: #0f172a;
+}
+
+.profile-heading h2 i {
+    color: #0f766e;
+}
+
+.profile-heading p {
+    color: #64748b;
+    font-size: 17px;
+    line-height: 1.6;
+    margin: 0;
+}
+
+/* Main cards */
+.profile-card {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 13px;
+    padding: 24px;
+    margin-bottom: 18px;
+    box-shadow: 0 3px 12px rgba(15, 23, 42, .04);
+}
+
+/* Profile header */
+.profile-header {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    padding-bottom: 20px;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+.profile-avatar {
+    width: 64px;
+    height: 64px;
+    border-radius: 14px;
+    background: #ccfbf1;
+    color: #0f766e;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 28px;
+    flex-shrink: 0;
+}
+
+.profile-header h3 {
+    font-size: 22px;
+    line-height: 1.4;
+    margin: 0 0 6px;
+    color: #0f172a;
+}
+
+.profile-header p {
+    margin: 0;
+    color: #64748b;
+    font-size: 16px;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+}
+
+/* Profile information */
+.profile-details {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 13px;
+    padding-top: 20px;
+}
+
+.detail-item {
+    background: #f8fafc;
+    border: 1px solid #edf2f7;
+    padding: 15px;
+    border-radius: 9px;
+    min-width: 0;
+}
+
+.detail-item span {
+    display: block;
+    color: #64748b;
+    font-size: 15px;
+    line-height: 1.5;
+    margin-bottom: 7px;
+}
+
+.detail-item strong {
+    color: #172b3a;
+    font-size: 17px;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+
+.account-status {
+    color: #15803d !important;
+}
+
+/* Section headings */
+.profile-section-title {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 23px;
+    line-height: 1.4;
+    margin: 0 0 18px;
+    color: #0f172a;
+}
+
+.profile-section-title i {
+    color: #0f766e;
+}
+
+/* Account buttons */
+.action-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.profile-action-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    padding: 12px 17px;
+    min-height: 46px;
+    box-sizing: border-box;
+    border-radius: 8px;
+    text-decoration: none;
+    font-size: 16px;
+    line-height: 1.4;
+    font-weight: 600;
+    border: none;
+    cursor: pointer;
+    transition: background .2s ease, transform .2s ease;
+}
+
+.edit-profile-btn {
+    background: #0f766e;
+    color: white;
+}
+
+.edit-profile-btn:hover {
+    background: #115e59;
+    color: white;
+    transform: translateY(-2px);
+}
+
+.password-btn {
+    background: #e0f2fe;
+    color: #075985;
+}
+
+.password-btn:hover {
+    background: #bae6fd;
+    color: #075985;
+    transform: translateY(-2px);
+}
+
+/* Delete account section */
+.delete-card {
+    background: #fffafa;
+    border: 1px solid #fecaca;
+}
+
+.delete-card .profile-section-title {
+    color: #b91c1c;
+}
+
+.delete-card .profile-section-title i {
+    color: #dc2626;
+}
+
+.delete-card p {
+    color: #64748b;
+    font-size: 16px;
+    line-height: 1.7;
+    margin: 0 0 17px;
+}
+
+.delete-form {
+    display: flex;
+    flex-direction: column;
+    gap: 11px;
+    max-width: 420px;
+}
+
+.delete-form label {
+    font-size: 16px;
+    line-height: 1.5;
+    font-weight: 600;
+    color: #334155;
+}
+
+.delete-form input {
+    width: 100%;
+    box-sizing: border-box;
+    min-height: 46px;
+    padding: 11px 13px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    font-size: 16px;
+    outline: none;
+}
+
+.delete-form input:focus {
+    border-color: #0f766e;
+    box-shadow: 0 0 0 3px rgba(15, 118, 110, .1);
+}
+
+.delete-account-btn {
+    background: #dc2626;
+    color: white;
+    align-self: flex-start;
+    margin-top: 4px;
+}
+
+.delete-account-btn:hover {
+    background: #b91c1c;
+}
+
+/* Keyboard accessibility */
+.profile-page a:focus-visible,
+.profile-page button:focus-visible,
+.profile-page input:focus-visible {
+    outline: 3px solid #14b8a6;
+    outline-offset: 3px;
+}
+
+/* Responsive layout */
+@media (max-width: 700px) {
+    .profile-details {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 480px) {
+    .profile-page {
+        padding: 10px;
+        margin: 15px auto;
+    }
+
+    .profile-card {
+        padding: 17px;
+    }
+
+    .profile-heading h2 {
+        font-size: 28px;
+    }
+
+    .profile-heading p {
+        font-size: 16px;
+    }
+
+    .profile-details {
+        grid-template-columns: 1fr;
+        gap: 10px;
+    }
+
+    .profile-header {
+        gap: 12px;
+    }
+
+    .profile-header h3 {
+        font-size: 20px;
+    }
+
+    .profile-header p {
+        font-size: 15px;
+    }
+
+    .profile-avatar {
+        width: 52px;
+        height: 52px;
+        font-size: 23px;
+    }
+
+    .profile-section-title {
+        font-size: 21px;
+    }
+
+    .action-buttons {
+        flex-direction: column;
+    }
+
+    .profile-action-btn {
+        width: 100%;
+    }
+
+    .delete-card p,
+    .delete-form label {
+        font-size: 15px;
+    }
+}
+</style>
+
+<div class="profile-page">
+
+    <!-- PAGE HEADING -->
+    <div class="profile-heading">
+        <h2>
+            <i class="fas fa-user-circle"></i>
+            My Profile
+        </h2>
+
+        <p>Manage your personal information and account settings.</p>
+    </div>
+
+    <!-- PROFILE INFORMATION -->
+    <div class="profile-card">
+
+        <div class="profile-header">
+
+            <div class="profile-avatar">
+                <i class="fas fa-user"></i>
+            </div>
+
+            <div>
+                <h3>{{ user.name }}</h3>
+
+                <p>
+                    <i class="fas fa-envelope"></i>
+                    {{ user.email }}
+                </p>
+            </div>
+
+        </div>
+
+        <div class="profile-details">
+
+            <div class="detail-item">
+                <span>Full Name</span>
+                <strong>{{ user.name }}</strong>
+            </div>
+
+            <div class="detail-item">
+                <span>Email Address</span>
+                <strong>{{ user.email }}</strong>
+            </div>
+
+            <div class="detail-item">
+                <span>Recognized Frames</span>
+                <strong>{{ total_predictions }}</strong>
+            </div>
+
+            <div class="detail-item">
+                <span>Different Gestures Detected</span>
+                <strong>{{ distinct_gestures }}</strong>
+            </div>
+
+            <div class="detail-item">
+                <span>Account Status</span>
+                <strong class="account-status">
+                    <i class="fas fa-check-circle"></i>
+                    Active
+                </strong>
+            </div>
+
+            <div class="detail-item">
+                <span>Account Type</span>
+                <strong>Registered User</strong>
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- ACCOUNT SETTINGS -->
+    <div class="profile-card">
+
+        <h3 class="profile-section-title">
+            <i class="fas fa-cog"></i>
+            Account Settings
+        </h3>
+
+        <div class="action-buttons">
+
+            <a href="{{ url_for('edit_profile') }}"
+               class="profile-action-btn edit-profile-btn">
+
+                <i class="fas fa-user-edit"></i>
+                Edit Profile
+
+            </a>
+
+            <a href="{{ url_for('change_password') }}"
+               class="profile-action-btn password-btn">
+
+                <i class="fas fa-lock"></i>
+                Change Password
+
+            </a>
+
+        </div>
+
+    </div>
+
+    <!-- DELETE ACCOUNT -->
+    <div class="profile-card delete-card">
+
+        <h3 class="profile-section-title">
+            <i class="fas fa-exclamation-triangle"></i>
+            Delete Account
+        </h3>
+
+        <p>
+            Deleting your account is permanent. Your account, prediction
+            history and associated activity history will be deleted.
+            This action cannot be undone.
+        </p>
+
+        <form action="{{ url_for('delete_account') }}"
+              method="POST"
+              class="delete-form"
+              onsubmit="return confirm('Are you sure you want to permanently delete your account and its associated history? This action cannot be undone.');">
+
+            <label for="delete-password">
+                Enter your current password to confirm:
+            </label>
+
+            <input
+                type="password"
+                id="delete-password"
+                name="password"
+                placeholder="Current password"
+                required
+            >
+
+            <button type="submit"
+                    class="profile-action-btn delete-account-btn">
+
+                <i class="fas fa-trash-alt"></i>
+                Permanently Delete Account
+
+            </button>
+
+        </form>
+
+    </div>
+
+</div>
+
+{% endblock %}

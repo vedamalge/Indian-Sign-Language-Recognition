@@ -1,0 +1,408 @@
+{% extends "base.html" %}
+
+{% block title %}About | Sign Language AI{% endblock %}
+
+{% block content %}
+
+<style>
+.about-page {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 30px 15px 50px;
+}
+
+.about-hero {
+    padding: 42px;
+    border-radius: 18px;
+    background: linear-gradient(120deg, #0f766e, #115e59);
+    color: white;
+    margin-bottom: 32px;
+}
+
+.about-hero h1 {
+    color: white;
+    font-size: 36px;
+    line-height: 1.3;
+    margin: 0 0 15px;
+}
+
+.about-hero p {
+    max-width: 760px;
+    color: rgba(255,255,255,.95);
+    font-size: 17px;
+    line-height: 1.8;
+    margin: 0;
+}
+
+.about-section-heading {
+    margin: 34px 0 20px;
+}
+
+.about-section-heading h2 {
+    font-size: 26px;
+    line-height: 1.4;
+    color: #172b3a;
+    margin: 0 0 8px;
+}
+
+.about-section-heading p {
+    color: #475569;
+    font-size: 16px;
+    line-height: 1.6;
+    margin: 0;
+}
+
+.about-overview-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 20px;
+}
+
+.about-card {
+    background: white;
+    border: 1px solid #e2e8f0;
+    border-radius: 14px;
+    padding: 26px;
+    box-shadow: 0 4px 14px rgba(15,23,42,.035);
+}
+
+.about-card-heading {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 16px;
+}
+
+.about-icon {
+    width: 48px;
+    height: 48px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 11px;
+    background: #ccfbf1;
+    color: #0f766e;
+    font-size: 21px;
+}
+
+.about-card h3 {
+    font-size: 20px;
+    line-height: 1.4;
+    color: #172b3a;
+    margin: 0;
+}
+
+.about-card p {
+    color: #475569;
+    font-size: 16px;
+    line-height: 1.8;
+    margin: 0;
+}
+
+.about-workflow {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 17px;
+}
+
+.workflow-card {
+    background: white;
+    border: 1px solid #e2e8f0;
+    border-radius: 13px;
+    padding: 24px 20px;
+    text-align: center;
+}
+
+.workflow-number {
+    width: 38px;
+    height: 38px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    margin: 0 auto 15px;
+    background: #0f766e;
+    color: white;
+    font-size: 16px;
+    font-weight: 700;
+}
+
+.workflow-card i {
+    color: #0f766e;
+    font-size: 27px;
+    margin-bottom: 15px;
+}
+
+.workflow-card h4 {
+    font-size: 18px;
+    line-height: 1.4;
+    color: #172b3a;
+    margin: 0 0 10px;
+}
+
+.workflow-card p {
+    font-size: 15px;
+    line-height: 1.75;
+    color: #475569;
+    margin: 0;
+}
+
+.technology-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 15px;
+}
+
+.technology-item {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    background: white;
+    border: 1px solid #e2e8f0;
+    border-radius: 11px;
+    padding: 18px;
+    min-height: 65px;
+}
+
+.technology-item i {
+    color: #0f766e;
+    font-size: 24px;
+    width: 30px;
+    text-align: center;
+    flex-shrink: 0;
+}
+
+.technology-item span {
+    color: #334155;
+    font-size: 16px;
+    line-height: 1.5;
+    font-weight: 650;
+}
+
+.about-note {
+    margin-top: 28px;
+    padding: 22px;
+    border-radius: 12px;
+    background: #f0fdfa;
+    border: 1px solid #ccfbf1;
+    display: flex;
+    gap: 15px;
+    align-items: flex-start;
+}
+
+.about-note i {
+    color: #0f766e;
+    font-size: 21px;
+    margin-top: 3px;
+    flex-shrink: 0;
+}
+
+.about-note p {
+    color: #334155;
+    font-size: 16px;
+    line-height: 1.8;
+    margin: 0;
+}
+
+@media(max-width: 700px) {
+    .about-page {
+        padding: 20px 13px 40px;
+    }
+
+    .about-hero {
+        padding: 30px 23px;
+    }
+
+    .about-hero h1 {
+        font-size: 30px;
+    }
+
+    .about-hero p {
+        font-size: 16px;
+    }
+
+    .about-section-heading h2 {
+        font-size: 23px;
+    }
+
+    .about-overview-grid,
+    .about-workflow {
+        grid-template-columns: 1fr;
+    }
+
+    .technology-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .about-card {
+        padding: 22px;
+    }
+}
+
+@media(max-width: 420px) {
+    .technology-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .technology-item {
+        padding: 16px;
+    }
+
+    .about-note {
+        padding: 17px;
+    }
+}
+</style>
+
+<div class="about-page">
+
+    <section class="about-hero">
+        <h1>About Sign Language AI</h1>
+        <p>
+            An AI-based sign language recognition application that uses
+            computer vision and machine learning to identify supported
+            hand gestures and display their corresponding labels.
+        </p>
+    </section>
+
+    <div class="about-section-heading">
+        <h2>Project Overview</h2>
+        <p>Understanding the purpose and working of the application.</p>
+    </div>
+
+    <div class="about-overview-grid">
+
+        <div class="about-card">
+            <div class="about-card-heading">
+                <div class="about-icon">
+                    <i class="fas fa-bullseye"></i>
+                </div>
+                <h3>Project Objective</h3>
+            </div>
+
+            <p>
+                The project aims to demonstrate how artificial intelligence
+                and computer vision can be used to recognize supported
+                sign language hand gestures and convert them into readable
+                text labels.
+            </p>
+        </div>
+
+        <div class="about-card">
+            <div class="about-card-heading">
+                <div class="about-icon">
+                    <i class="fas fa-brain"></i>
+                </div>
+                <h3>Recognition System</h3>
+            </div>
+
+            <p>
+                The application uses MediaPipe to extract hand landmarks.
+                These landmark values are passed to a trained PyTorch
+                model, which predicts a gesture from its supported classes.
+            </p>
+        </div>
+
+    </div>
+
+    <div class="about-section-heading">
+        <h2>How It Works</h2>
+        <p>The main stages involved in gesture recognition.</p>
+    </div>
+
+    <div class="about-workflow">
+
+        <div class="workflow-card">
+            <div class="workflow-number">1</div>
+            <i class="fas fa-video"></i>
+            <h4>Camera Input</h4>
+            <p>
+                The webcam captures video frames containing the user's
+                hand gestures.
+            </p>
+        </div>
+
+        <div class="workflow-card">
+            <div class="workflow-number">2</div>
+            <i class="fas fa-hand-paper"></i>
+            <h4>Landmark Extraction</h4>
+            <p>
+                MediaPipe detects hand landmarks and extracts their
+                coordinate values.
+            </p>
+        </div>
+
+        <div class="workflow-card">
+            <div class="workflow-number">3</div>
+            <i class="fas fa-check-circle"></i>
+            <h4>Gesture Prediction</h4>
+            <p>
+                The trained model processes the landmark values and
+                predicts a supported gesture label.
+            </p>
+        </div>
+
+    </div>
+
+    <div class="about-section-heading">
+        <h2>Technologies Used</h2>
+        <p>Tools and technologies used to develop the application.</p>
+    </div>
+
+    <div class="technology-grid">
+
+        <div class="technology-item">
+            <i class="fab fa-python"></i>
+            <span>Python</span>
+        </div>
+
+        <div class="technology-item">
+            <i class="fas fa-server"></i>
+            <span>Flask</span>
+        </div>
+
+        <div class="technology-item">
+            <i class="fas fa-brain"></i>
+            <span>PyTorch</span>
+        </div>
+
+        <div class="technology-item">
+            <i class="fas fa-hand-paper"></i>
+            <span>MediaPipe</span>
+        </div>
+
+        <div class="technology-item">
+            <i class="fas fa-database"></i>
+            <span>SQLite</span>
+        </div>
+
+        <div class="technology-item">
+            <i class="fab fa-js"></i>
+            <span>JavaScript</span>
+        </div>
+
+        <div class="technology-item">
+            <i class="fas fa-camera"></i>
+            <span>OpenCV</span>
+        </div>
+
+        <div class="technology-item">
+            <i class="fab fa-html5"></i>
+            <span>HTML and CSS</span>
+        </div>
+
+    </div>
+
+    <div class="about-note">
+        <i class="fas fa-info-circle"></i>
+        <p>
+            This application recognizes individual gestures from its
+            supported classes. It should not be interpreted as a complete
+            continuous Indian Sign Language sentence translation system.
+        </p>
+    </div>
+
+</div>
+
+{% endblock %}
